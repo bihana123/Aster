@@ -1,0 +1,32 @@
+{
+  "manifest": [
+    {
+      "key": "aster_irina_50ae.bundle",
+      "dependencyKeys": [
+        "shaders",
+        "cubemaps",
+        "assets/commonassets/physics/physicsmaterials.bundle"
+      ]
+    },
+    {
+      "key": "aster_serum.bundle",
+      "dependencyKeys": [
+        "shaders",
+        "cubemaps",
+        "assets/commonassets/physics/physicsmaterials.bundle",
+        "assets/content/weapons/usable_items/item_meds_hemostatic/client_assets.bundle",
+        "assets/content/weapons/usable_items/item_meds_hemostatic/textures/client_assets.bundle"
+      ]
+    },
+    {
+      "key": "aster_biometric_card.bundle",
+      "dependencyKeys": [
+        "shaders",
+        "cubemaps",
+        "assets/commonassets/physics/physicsmaterials.bundle",
+        "assets/content/items/spec/item_keycard_lab/item_keycard_lab_gloss_nrm",
+        "assets/content/items/spec/item_keycard_lab/item_keycard_lab_mesh"
+      ]
+    }
+  ]
+}

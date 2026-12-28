@@ -1,0 +1,26 @@
+# Build output
+bin/
+obj/
+*.user
+*.suo
+
+# Local reference assemblies (drop your own SPT/BepInEx DLLs here to build)
+*.dll
+*.pdb
+
+# Character art & scene images (large; distributed with the release package, not tracked)
+client/media/
+
+# Runtime state
+supply_data/
+logs/
+*.log
+
+# Dev backups
+*.bak*
+
+# Mod data (shipped with the release package, not part of the source repo)
+AsterTrader/moddata/
+LeafTrader/moddata/
+LeafTrader/src/data/
+client/config/

@@ -1,0 +1,23 @@
+using System.Collections.Generic;
+using SPTarkov.Server.Core.Models.Spt.Mod;
+using SemanticVersioning;
+using SemVersion = SemanticVersioning.Version;
+using SemRange = SemanticVersioning.Range;
+
+namespace LeafTrader;
+
+public record ModMetadata : IModMetadata
+{
+    public string ModGuid { get; init; } = "com.leaf.trader";
+    public string Name { get; init; } = "Leaf Trader";
+    public string Author { get; init; } = "Hibana";
+    public List<string>? Contributors { get; init; }
+    public SemVersion Version { get; init; } = new SemVersion("1.0.0", false);
+    public SemRange SptVersion { get; init; } = new SemRange("~5.0.0", false);
+    public bool HasPrepatcher { get; init; }
+    public List<string>? Incompatibilities { get; init; }
+    public Dictionary<string, SemRange>? ModDependencies { get; init; }
+    public string? Url { get; init; }
+    public string License { get; init; } = "MIT";
+}
+
