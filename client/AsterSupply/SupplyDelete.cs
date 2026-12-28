@@ -31,7 +31,7 @@ namespace AsterSupply;
 ///   用 System.Net.Http.HttpClient 在线程池发 POST {backend}/aster-supply/remove/{entryId}，
 ///   header: Cookie: PHPSESSID=&lt;token&gt;。成功后回主线程 RefreshAssortment。
 /// </summary>
-[BepInPlugin("com.aster.supply", "Aster Supply", "3.6.0")]
+[BepInPlugin("com.aster.supply", "Aster Supply", "1.0.0")]
 public class AsterSupplyPlugin : BasePlugin
 {
     public static BepInEx.Logging.ManualLogSource LogSrc;

@@ -1,7 +1,7 @@
-# Aster
+# Aster & Leaf — Story Traders
 
-Source code of the SPT mod "Aster". This repository contains **code only** — the playable mod data is distributed in the release package on the mod page.
-![Mod Cover](eft3.png)
+Source code of the SPT mod "Aster & Leaf — Story Traders". This repository contains **code only** — the playable mod data is distributed in the release package on the mod page.
+
 ## Layout
 
 ```

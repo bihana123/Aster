@@ -20,7 +20,7 @@ namespace LanternVisit;
 // LanternVisit v1.0.0：Lantern 独立访问插件。
 // 入口=主界面邀请访问按钮（q232 EntryPoint=InLobby）；借壳 Ragman type2（与 LeafVisit/AsterVisit 共壳，
 // 各注各的 TraderIdToType 条目）；数据文件 lanternvisit.json / lantern_rules.json / lanternvisit.log 与 LeafVisit 零共享。
-[BepInPlugin("com.custom.lanternvisit", "LanternVisit", "1.6.0")]
+[BepInPlugin("com.custom.lanternvisit", "LanternVisit", "1.0.0")]
 public class Plugin : BasePlugin
 {
     internal static ManualLogSource LogSrc;

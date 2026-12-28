@@ -16,7 +16,7 @@ using DialogSystem;
 
 namespace AsterVisit;
 
-[BepInPlugin("com.custom.astervisit", "AsterVisit", "4.7.4-bundle")]
+[BepInPlugin("com.hibanaaaaaa.aster", "AsterVisit", "1.0.0")]
 public class Plugin : BasePlugin
 {
     internal static ManualLogSource LogSrc;
@@ -80,7 +80,7 @@ public class Plugin : BasePlugin
         host.hideFlags = HideFlags.HideAndDontSave;
 
         // Harmony 补丁
-        _harmony = new Harmony("com.custom.astervisit");
+        _harmony = new Harmony("com.hibanaaaaaa.aster");
         try
         {
             Type tMainMenu = typeof(MainMenuShowOperation);

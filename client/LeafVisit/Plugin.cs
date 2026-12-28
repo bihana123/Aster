@@ -17,7 +17,7 @@ using DialogSystem;
 
 namespace LeafVisit;
 
-[BepInPlugin("com.custom.leafvisit", "LeafVisit", "1.11.1")]
+[BepInPlugin("com.custom.leafvisit", "LeafVisit", "1.0.0")]
 public class Plugin : BasePlugin
 {
     internal static ManualLogSource LogSrc;

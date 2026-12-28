@@ -8,7 +8,7 @@ namespace AsterTrader;
 
 public record ModMetadata : IModMetadata
 {
-    public string ModGuid { get; init; } = "com.aster.trader";
+    public string ModGuid { get; init; } = "com.hibanaaaaaa.aster";
     public string Name { get; init; } = "Aster Trader";
     public string Author { get; init; } = "Aster";
     public List<string>? Contributors { get; init; }
