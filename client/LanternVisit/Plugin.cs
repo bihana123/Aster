@@ -17,10 +17,10 @@ using ETraderType = EFT.Profile.ETraderType;
 
 namespace LanternVisit;
 
-// LanternVisit v1.0.0：Lantern 独立访问插件。
+// LanternVisit v1.0.1：Lantern 独立访问插件。
 // 入口=主界面邀请访问按钮（q232 EntryPoint=InLobby）；借壳 Ragman type2（与 LeafVisit/AsterVisit 共壳，
 // 各注各的 TraderIdToType 条目）；数据文件 lanternvisit.json / lantern_rules.json / lanternvisit.log 与 LeafVisit 零共享。
-[BepInPlugin("com.custom.lanternvisit", "LanternVisit", "1.0.0")]
+[BepInPlugin("com.custom.lanternvisit", "LanternVisit", "1.0.1")]
 public class Plugin : BasePlugin
 {
     internal static ManualLogSource LogSrc;
@@ -105,7 +105,7 @@ public class Plugin : BasePlugin
 
             BindPostfix(typeof(TraderScreensGroup), "SelectTrader", null, nameof(LanternPatches.SelectTraderPostfix));
 
-            // ===== 邀请链（v1.0.0 意图源头）=====
+            // ===== 邀请链（v1.0.1 意图源头）=====
             // ChatScreen 的编译器 lambda（参数类型 ChatShared.DialogInvitationMessageData）
             BindPrefix(typeof(ChatScreen), "_DialogueSelected_b__56_0",
                 new[] { typeof(ChatShared.DialogInvitationMessageData) }, nameof(LanternPatches.InviteClickPrefix));

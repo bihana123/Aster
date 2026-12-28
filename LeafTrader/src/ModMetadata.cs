@@ -12,7 +12,7 @@ public record ModMetadata : IModMetadata
     public string Name { get; init; } = "Leaf Trader";
     public string Author { get; init; } = "Hibana";
     public List<string>? Contributors { get; init; }
-    public SemVersion Version { get; init; } = new SemVersion("1.0.0", false);
+    public SemVersion Version { get; init; } = new SemVersion("1.0.1", false);
     public SemRange SptVersion { get; init; } = new SemRange("~5.0.0", false);
     public bool HasPrepatcher { get; init; }
     public List<string>? Incompatibilities { get; init; }

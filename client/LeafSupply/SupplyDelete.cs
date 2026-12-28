@@ -26,7 +26,7 @@ namespace LeafSupply;
 /// 后端链路：从启动命令行取 BackendUrl 与 -token=，线程池 POST {backend}/leaf-supply/remove/{entryId}，
 /// header: Cookie: PHPSESSID=&lt;token&gt;；成功后回主线程 RefreshAssortment。
 /// </summary>
-[BepInPlugin("com.leaf.supply", "Leaf Supply", "1.0.0")]
+[BepInPlugin("com.leaf.supply", "Leaf Supply", "1.0.1")]
 public class LeafSupplyPlugin : BasePlugin
 {
     public static BepInEx.Logging.ManualLogSource LogSrc;
@@ -68,7 +68,7 @@ public class LeafSupplyPlugin : BasePlugin
         Patch("ItemUiContext.GetItemContextInteractions", AccessTools.Method(typeof(ItemUiContext), "GetItemContextInteractions"),
             new HarmonyMethod(typeof(LeafSupplyContextHook), nameof(LeafSupplyContextHook.ItemContextPostfix)));
 
-        LogInfo("[LeafSupply] Leaf Supply v1.0.0 loaded, hooks=" + hooks + " missed=" + missed);
+        LogInfo("[LeafSupply] Leaf Supply v1.0.1 loaded, hooks=" + hooks + " missed=" + missed);
         var (url, token) = LeafSupplyRequester.ResolveBackend();
         LogInfo("[LeafSupply] backend=" + (url ?? "NULL") + " | token=" + (token != null ? "set(" + token.Length + ")" : "NULL"));
     }

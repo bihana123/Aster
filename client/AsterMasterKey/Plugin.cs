@@ -13,7 +13,7 @@ using EFT.InventoryLogic;
 
 namespace AsterMasterKey;
 
-[BepInPlugin("com.custom.astermasterkey", "AsterMasterKey", "1.0.0")]
+[BepInPlugin("com.custom.astermasterkey", "AsterMasterKey", "1.0.1")]
 public class Plugin : BasePlugin
 {
     internal static ManualLogSource LogSrc;
