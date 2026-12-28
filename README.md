@@ -1,7 +1,7 @@
 # Aster
 
 Source code of the SPT mod "Aster". This repository contains **code only** — the playable mod data is distributed in the release package on the mod page.
-
+![Mod Cover](eft1.png)
 ## Layout
 
 ```
