@@ -825,7 +825,7 @@ public partial class LeafTraderLoad
     private void AddNotePage(string tpl, string fallbackText)
     {
         string key = tpl + "_Note_Page1_Text1";
-        foreach (string lang in new[] { "ch", "en", "ru" })
+        foreach (string lang in new[] { "ch", "en", "ru", "jp" })
         {
             if (!_localeTable.Global.TryGetValue(lang, out var lazy) || lazy == null)
             {

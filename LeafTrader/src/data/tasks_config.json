@@ -1,0 +1,656 @@
+{
+  "_说明": "Leaf 任务文案总表（Aster 同款结构）。改完重启服务器生效。quests 的键：chapter=章节一本体，chapter2=章节二本体，story1~story4=章节一阶段，story5=章节二阶段1，c1stage5/c1stage6=章节一阶段5/6，c2stage2~c2stage4=章节二阶段2~4，q211~q235=任务。字段：name 任务名；description 顶部简介；note 底部提示；startedMessageText/successMessageText/failMessageText 邮件文本；conditionTexts 目标文本（C0/C1… 按任务目标顺序）；chapterNotes.started 章节笔记（显示在章节任务里）；rewards.success 覆盖奖励数值（exp 经验、standing 好感、rub 卢布）。留空或删除字段 = 用代码内置中文兜底。",
+  "traderTexts": {
+    "_comment": "Leaf 商人基础文本。location/description=商人面板；greeting=访问开场；visitChatPlayer=访问菜单里的闲聊按钮；leave=离开按钮。",
+    "location": "实验室",
+    "description": "迷一样的女孩子，身上缠着层层绷带，十分瘦小。",
+    "greeting": "······",
+    "visitChatPlayer": "······",
+    "leave": "离开"
+  },
+  "quests": {
+    "chapter": {
+      "name": "暮生羽蝶，破碎流火",
+      "description": "遗弃者的挽歌",
+      "image": "/files/quest/icon/leaf/leaf"
+    },
+    "chapter2": {
+      "name": "遗弃者们",
+      "description": "遗弃者的挽歌",
+      "image": "/files/quest/icon/leaf/abandoned_banner"
+    },
+    "story1": {
+      "description": "在实验室里，你找到了一张记录着对话的字条，这即使在塔科夫也算少见，到底是谁会在什么情况下用纸笔记录下两个人的对话？上面提到有一个叫Leaf的人留在了实验室，这附近能藏匿的地方并不多，找到这个人应该不算难事。",
+      "chapterNotes": {
+        "started": "在实验室里，你找到了一张记录着对话的字条，这即使在塔科夫也算少见，到底是谁会在什么情况下用纸笔记录下两个人的对话？上面提到有一个叫Leaf的人留在了实验室，这附近能藏匿的地方并不多，找到这个人应该不算难事。",
+        "success": " "
+      },
+      "conditionTexts": {
+        "C0": "在实验室搜索并撤离一次"
+      }
+    },
+    "story2": {
+      "description": "几经波折之后，你找到了一扇被隐藏起来的暗门，很显然，有人在里面，进去和她谈谈吧。",
+      "chapterNotes": {
+        "started": "几经波折之后，你找到了一扇被隐藏起来的暗门，很显然，有人在里面，进去和她谈谈吧。",
+        "success": " "
+      },
+      "conditionTexts": {
+        "C0": "和Leaf交谈"
+      }
+    },
+    "story3": {
+      "description": "你找到了Leaf，她非常警惕，你从她口中多少得到了一些信息，写下那张字条的人很显然是Leaf的朋友，而现在这两个人已经消失不见，或许她们已经丢下了Leaf，又或许只是暂时离开了，但不论如何，你不能对此视而不见，先争取Leaf的信任吧。",
+      "chapterNotes": {
+        "started": "你找到了Leaf，她非常警惕，你从她口中多少得到了一些信息，写下那张字条的人很显然是Leaf的朋友，而现在这两个人已经消失不见，或许她们已经丢下了Leaf，又或许只是暂时离开了，但不论如何，你不能对此视而不见，先争取Leaf的信任吧。",
+        "success": " "
+      },
+      "conditionTexts": {
+        "C0": "提升Leaf对你的信任，再次拜访她。"
+      }
+    },
+    "story4": {
+      "description": "在初步取得信任之后，Leaf依然对和自己朋友有关的消息守口如瓶，但她毫无保留的向你坦诚了自己的一切，连自己曾经是实验体的事情也毫无隐瞒。她想要你为她找到更多她的朋友所写下的字条，作为交换，Leaf会给你很多货币。",
+      "note": "实验室通向外界的道路并不算多，沿路寻找可能会有所发现",
+      "chapterNotes": {
+        "started": "在初步取得信任之后，Leaf依然对和自己朋友有关的消息守口如瓶，但她毫无保留的向你坦诚了自己的一切，连自己曾经是实验体的事情也毫无隐瞒。她想要你为她找到更多她的朋友所写下的字条，作为交换，Leaf会给你很多货币。",
+        "success": " "
+      },
+      "conditionTexts": {
+        "C0": "帮助Leaf找到更多字条。",
+        "C1": "继续提升Leaf对你的信任，再次拜访她。"
+      }
+    },
+    "c1stage5": {
+      "description": "Leaf向你提出了一个请求，她想要离开实验室去帮助她的家人，然而，Leaf目前的身体状况却完全不支持她走出这里。过去的她是依靠一份血清才做到了这点，查找与那份血清有关的线索，帮助她离开实验室吧。",
+      "chapterNotes": {
+        "started": "Leaf向你提出了一个请求，她想要离开实验室去帮助她的家人，然而，Leaf目前的身体状况却完全不支持她走出这里。过去的她是依靠一份血清才做到了这点，查找与那份血清有关的线索，帮助她离开实验室吧。",
+        "success": " "
+      },
+      "conditionTexts": {
+        "C0": "找到血清，帮助Leaf离开实验室。"
+      }
+    },
+    "c1stage6": {
+      "description": "你帮助Leaf离开了实验室，带着她一起前往了灯塔的海边。这里并不是什么好地方，常年的交火和混乱让这里根本没有像样的沙滩，连海面都阴冷的要命。但看上去，Leaf从来都没有那么开心过。\n无论这种幸福有多么虚假，你都要想办法让它一直延续下去。",
+      "chapterNotes": {
+        "started": "你帮助Leaf离开了实验室，带着她一起前往了灯塔的海边。这里并不是什么好地方，常年的交火和混乱让这里根本没有像样的沙滩，连海面都阴冷的要命。但看上去，Leaf从来都没有那么开心过。\n无论这种幸福有多么虚假，你都要想办法让它一直延续下去。",
+        "success": " "
+      },
+      "conditionTexts": {
+        "C0": "和Leaf一起度过在海边小屋的生活。"
+      }
+    },
+    "story5": {
+      "description": "你找到了一张记录着对话的字条，在这张字条里有很多重要的信息，Linna和她所带领的人称自己为遗弃者，她们或许是一个已经在塔科夫隐匿了多年的组织。",
+      "chapterNotes": {
+        "started": "你找到了一张记录着对话的字条，在这张字条里有很多重要的信息，Linna和她所带领的人称自己为遗弃者，她们或许是一个已经在塔科夫隐匿了多年的组织。",
+        "success": " "
+      },
+      "conditionTexts": {
+        "C0": "继续寻找遗弃者们留下的对话记录。"
+      }
+    },
+    "c2stage2": {
+      "description": "你找到了第三张对话记录，在这份记录里，此前和Linna交流过的Lantern因为某些原因离开了，上面提到了她可能会前往海边的房子，这或许是接触这个组织的好机会，海边的房子不算难找，先从灯塔的海边开始吧。",
+      "chapterNotes": {
+        "started": "你找到了第三张对话记录，在这份记录里，此前和Linna交流过的Lantern因为某些原因离开了，上面提到了她可能会前往海边的房子，这或许是接触这个组织的好机会，海边的房子不算难找，先从灯塔的海边开始吧。",
+        "success": " "
+      },
+      "conditionTexts": {
+        "C0": "调查灯塔的海边小屋。",
+        "C1": "找到Lantern可能留下的痕迹。"
+      }
+    },
+    "c2stage3": {
+      "description": "你找到了Lantern留下的一张字条，就仿佛她知道你会来这里一样，她警告你不要再寻找遗弃者们的踪迹，并且留下了一个改造过的对讲机，拿走它，等待Lantern呼叫你吧。",
+      "chapterNotes": {
+        "started": "你找到了Lantern留下的一张字条，就仿佛她知道你会来这里一样，她警告你不要再寻找遗弃者们的踪迹，并且留下了一个改造过的对讲机，拿走它，等待Lantern呼叫你吧。",
+        "success": " "
+      },
+      "conditionTexts": {
+        "C0": "等待Lantern的呼叫。"
+      }
+    },
+    "c2stage4": {
+      "description": "Lantern和她曾经所属的遗弃者，是一群被泰拉集团抛弃了的实验体。\n这群自认为没有过去、也没有未来的人，究竟在这座城市里做着什么？Lantern不希望你再继续进行调查，她希望你可以就此收手，并且绝对不要抛下Leaf。作为交换，Lantern会交给你两张可以离开这里的通行证。",
+      "chapterNotes": {
+        "started": "Lantern和她曾经所属的遗弃者，是一群被泰拉集团抛弃了的实验体。\n这群自认为没有过去、也没有未来的人，究竟在这座城市里做着什么？Lantern不希望你再继续进行调查，她希望你可以就此收手，并且绝对不要抛下Leaf。作为交换，Lantern会交给你两张可以离开这里的通行证。",
+        "success": " "
+      },
+      "conditionTexts": {
+        "C0": "继续等待Lantern的呼叫。",
+        "C1": "找到Lantern留下的血清。"
+      }
+    },
+    "q211": {
+      "name": "沉默之人"
+    },
+    "q212": {
+      "image": "/files/quest/icon/leaf/leaf_default",
+      "name": "Raider",
+      "description": "Leaf要杀这个。",
+      "successMessageText": "······",
+      "conditionTexts": {
+        "C0": "击杀五名Raider"
+      },
+      "rewards": {
+        "success": {
+          "exp": 80000,
+          "standing": 0.1
+        }
+      }
+    },
+    "q213": {
+      "image": "/files/quest/icon/leaf/leaf_default",
+      "name": "Scav",
+      "description": "还有这个。",
+      "successMessageText": "······",
+      "conditionTexts": {
+        "C0": "击杀五名Scav"
+      },
+      "rewards": {
+        "success": {
+          "exp": 80000,
+          "standing": 0.1
+        }
+      }
+    },
+    "q214": {
+      "image": "/files/quest/icon/leaf/leaf_default",
+      "name": "Usec",
+      "description": "这个也要。",
+      "successMessageText": "······",
+      "conditionTexts": {
+        "C0": "击杀三名Usec"
+      },
+      "rewards": {
+        "success": {
+          "exp": 80000,
+          "standing": 0.1
+        }
+      }
+    },
+    "q215": {
+      "image": "/files/quest/icon/leaf/leaf_default",
+      "name": "Black Division",
+      "description": "这些也是，最好一个都不要放过。",
+      "successMessageText": "你······怎么会·····",
+      "conditionTexts": {
+        "C0": "击杀任意五十名黑色军团士兵（Black Division）",
+        "C1": "上交十份黑色军团的狗牌"
+      },
+      "rewards": {
+        "success": {
+          "exp": 300000,
+          "standing": 1.8
+        }
+      }
+    },
+    "q216": {
+      "name": "疑问"
+    },
+    "q217": {
+      "image": "/files/quest/icon/leaf/leaf_default",
+      "name": "Sanitar",
+      "description": "Leaf还有一份名单。士兵先生想要钱的话，要全都杀掉才行。\n首先是这个，大坏蛋。",
+      "successMessageText": "······",
+      "conditionTexts": {
+        "C0": "前往海岸线击杀Sanitar"
+      },
+      "rewards": {
+        "success": {
+          "exp": 120000,
+          "standing": 0.7,
+          "rub": 100000
+        }
+      }
+    },
+    "q218": {
+      "image": "/files/quest/icon/leaf/leaf_default",
+      "name": "Glukhar",
+      "description": "他拿枪指过Leaf。",
+      "successMessageText": "······",
+      "conditionTexts": {
+        "C0": "前往储备站击杀Glukhar"
+      },
+      "rewards": {
+        "success": {
+          "exp": 120000,
+          "standing": 0.7,
+          "rub": 100000
+        }
+      }
+    },
+    "q219": {
+      "image": "/files/quest/icon/leaf/leaf_default",
+      "name": "Shturman",
+      "description": "Tina姐姐被他···\n······\n士兵先生没有听到刚才那句话。",
+      "successMessageText": "······",
+      "conditionTexts": {
+        "C0": "前往森林击杀Shturman"
+      },
+      "rewards": {
+        "success": {
+          "exp": 120000,
+          "standing": 0.7,
+          "rub": 100000
+        }
+      }
+    },
+    "q220": {
+      "image": "/files/quest/icon/leaf/leaf_default",
+      "name": "Reshala",
+      "description": "这个也杀掉。",
+      "successMessageText": "······",
+      "conditionTexts": {
+        "C0": "前往海关击杀Reshala"
+      },
+      "rewards": {
+        "success": {
+          "exp": 120000,
+          "standing": 0.7,
+          "rub": 100000
+        }
+      }
+    },
+    "q221": {
+      "image": "/files/quest/icon/leaf/leaf_default",
+      "name": "Rouge",
+      "description": "······Leaf念累了。\n士兵先生自己看吧。",
+      "successMessageText": "······",
+      "conditionTexts": {
+        "C0": "前往灯塔或破冰船消灭五名游荡者"
+      },
+      "rewards": {
+        "success": {
+          "exp": 80000,
+          "standing": 0.7,
+          "rub": 100000
+        }
+      }
+    },
+    "q222": {
+      "image": "/files/quest/icon/leaf/leaf_default",
+      "name": "······",
+      "description": "······Leaf要你去一趟工厂。\n······\n士兵先生不要乱猜，Leaf没有在给你提示，只是想让你去那里看看。",
+      "successMessageText": "······",
+      "conditionTexts": {
+        "C0": "······前往工厂？"
+      },
+      "rewards": {
+        "success": {
+          "exp": 80000,
+          "standing": 0.1,
+          "rub": 200000
+        }
+      }
+    },
+    "q224": {
+      "image": "/files/quest/icon/leaf/leaf_default",
+      "name": "·······",
+      "description": "士兵先生要再去一次森林的小屋。\n······是士兵先生自己想去的。和Leaf没关系。",
+      "successMessageText": "······",
+      "conditionTexts": {
+        "C0": "······前往森林？"
+      },
+      "rewards": {
+        "success": {
+          "exp": 80000,
+          "standing": 0.1,
+          "rub": 200000
+        }
+      }
+    },
+    "q223": {
+      "name": "决斗"
+    },
+    "q225": {
+      "name": "逃离"
+    },
+    "q228": {
+      "image": "/files/quest/icon/leaf/leaf_default",
+      "name": "Kaban",
+      "description": "大胃袋。\n······\n是Lantern姐姐教Leaf这么叫的，士兵先生要是有问题就去找Lantern姐姐。",
+      "successMessageText": "······",
+      "conditionTexts": {
+        "C0": "在街区击杀Kaban"
+      },
+      "rewards": {
+        "success": {
+          "exp": 180000,
+          "standing": 0.7,
+          "rub": 200000
+        }
+      }
+    },
+    "q229": {
+      "image": "/files/quest/icon/leaf/leaf_default",
+      "name": "Kollontay",
+      "description": "Leaf看他不顺眼。",
+      "successMessageText": "······",
+      "conditionTexts": {
+        "C0": "在街区击杀Kollontay"
+      },
+      "rewards": {
+        "success": {
+          "exp": 180000,
+          "standing": 0.7,
+          "rub": 200000
+        }
+      }
+    },
+    "q230": {
+      "image": "/files/quest/icon/leaf/leaf_default",
+      "name": "Knight",
+      "description": "Lantern姐姐之前被他们追了三条街。\n讨厌的家伙。全都是因为Lantern姐姐心地善良他们才能活到现在的。",
+      "successMessageText": "······",
+      "conditionTexts": {
+        "C0": "击杀Knight",
+        "C1": "击杀Birdeye",
+        "C2": "击杀Big Pipe"
+      },
+      "rewards": {
+        "success": {
+          "exp": 180000,
+          "standing": 0.7,
+          "rub": 200000
+        }
+      }
+    },
+    "q231": {
+      "image": "/files/quest/icon/leaf/leaf_default",
+      "name": "Cultists",
+      "description": "Leaf没见过。\n但Cast姐姐说过他们是很坏很坏的人。",
+      "successMessageText": "······",
+      "conditionTexts": {
+        "C0": "击杀邪教徒祭司"
+      },
+      "rewards": {
+        "success": {
+          "exp": 180000,
+          "standing": 0.7,
+          "rub": 200000
+        }
+      }
+    },
+    "q232": {
+      "name": "链接"
+    },
+    "q233": {
+      "name": "逃离"
+    },
+    "q234": {
+      "image": "/files/quest/icon/leaf/q234",
+      "name": "清理",
+      "description": "（Leaf在你注视下慢慢的睡着了，去周边清理一下吧，确保她的安全）",
+      "successMessageText": "（清理完成了，回去看看Leaf的情况吧。）",
+      "conditionTexts": {
+        "C0": "在实验室击杀八个任意目标"
+      },
+      "rewards": {
+        "success": {
+          "exp": 10000,
+          "standing": 0.1
+        }
+      }
+    },
+    "q235": {
+      "name": "海边的回响"
+    },
+    "q235.5": {
+      "image": "/files/quest/icon/leaf/q236",
+      "name": "食物",
+      "description": "Leaf想吃点东西。\n···嗯。有点饿了。\nLeaf吃不了很多的，士兵先生随便拿一点就好。",
+      "successMessageText": "······谢谢士兵先生。",
+      "conditionTexts": {
+        "C0": "上交一份食物"
+      },
+      "rewards": {
+        "success": {
+          "exp": 8000,
+          "standing": 0.2
+        }
+      }
+    },
+    "q236": {
+      "name": "谎言"
+    },
+    "q237": {
+      "image": "/files/quest/icon/leaf/q236",
+      "name": "豪宅",
+      "description": "早上好，士兵先生。\n······Leaf已经锻炼过了，是士兵先生起晚了。\n那个。雾散的时候，Leaf好像看到山顶上有座超大的房子。\n······\n嗯。\nLeaf想去。",
+      "successMessageText": "（你和Leaf一路来到了山顶的豪宅，带着她在这里大玩特玩吧。）",
+      "conditionTexts": {
+        "C0": "在灯塔清理出从海边小屋到豪宅的道路，击杀任意五个目标。"
+      },
+      "rewards": {
+        "success": {
+          "exp": 80000,
+          "standing": 0.2
+        }
+      }
+    },
+    "q238": {
+      "name": "大冒险"
+    },
+    "q239": {
+      "image": "/files/quest/icon/leaf/q236",
+      "name": "超级商场",
+      "description": "士兵先生昨天答应Leaf要去逛商场的。\n现在反悔已经晚了。",
+      "successMessageText": "（你带着Leaf一路来到了超级商场，和她一起逛一逛吧。）",
+      "conditionTexts": {
+        "C0": "清理道路，在灯塔击杀任意三个目标（在同一场战局中完成）。",
+        "C1": "在储备站击杀任意三个目标（在同一场战局中完成）。",
+        "C2": "在海关击杀任意三个目标（在同一场战局中完成）。",
+        "C3": "在立交桥击杀任意三个目标（在同一场战局中完成）。",
+        "C4": "检查tRend商店。",
+        "C5": "检查DINO CLOTHES商店。",
+        "C6": "检查TOP BRAND商店。"
+      },
+      "rewards": {
+        "success": {
+          "exp": 80000,
+          "standing": 0.2
+        }
+      }
+    },
+    "q240": {
+      "name": "新衣"
+    },
+    "q240.1": {
+      "image": "/files/quest/icon/leaf/q236",
+      "name": "喝大酒",
+      "description": "LEAF。\n要。\n喝酒。\nLeaf说不定明天就会死掉然后再也喝不到了，士兵先生不帮忙Leaf就自己去。",
+      "successMessageText": "（Leaf大喝了一口你交给她的酒，之后就脸蛋通红半天说不出话来）\n（还没等到喝醉，她就已经先睡死过去了）",
+      "conditionTexts": {
+        "C0": "上交Tarkovskaya瓶装伏特加。",
+        "C1": "上交Dan Jackiel瓶装威士忌。",
+        "C2": "上交“凶狠跑刀崽”私酒。",
+        "C3": "上交瓶装Pevko淡啤酒。"
+      },
+      "rewards": {
+        "success": {
+          "exp": 80000,
+          "standing": 0.2
+        }
+      }
+    },
+    "q240.2": {
+      "image": "/files/quest/icon/leaf/q236",
+      "name": "喝饮料",
+      "description": "······\n············\nLeaf·······\n······Leaf要喝···\n那个······\n···果汁。",
+      "successMessageText": "谢谢士兵先生········\n······\n不要！Leaf不要喝酒！！\nLeaf要喝果汁！！",
+      "conditionTexts": {
+        "C0": "上交Vita果汁。",
+        "C1": "上交苹果汁。",
+        "C2": "上交西柚汁。",
+        "C3": "上交一瓶Tarkovskaya瓶装伏特加。"
+      },
+      "rewards": {
+        "success": {
+          "exp": 80000,
+          "standing": 0.2
+        }
+      }
+    },
+    "q241": {
+      "name": "真相"
+    },
+    "q242": {
+      "image": "/files/quest/icon/leaf/q236",
+      "name": "电影院",
+      "description": "Leaf要去看电影。\n······\n······士兵先生突然摸Leaf的头做什么····\n···Leaf没有脸红。\n那个是···阳光。",
+      "successMessageText": "（你带着Leaf来到了街区的电影院，和她一起看电影吧）",
+      "conditionTexts": {
+        "C0": "清理道路，在灯塔击杀任意三个目标（在同一场战局中完成）。",
+        "C1": "在森林击杀任意三个目标（在同一场战局中完成）。",
+        "C2": "在工厂击杀任意三个目标（在同一场战局中完成）。",
+        "C3": "在实验室击杀任意三个目标（在同一场战局中完成）。",
+        "C4": "在街区击杀任意三个目标（在同一场战局中完成）。",
+        "C5": "在街区的电影院内找到三盘电影录像带。",
+        "C6": "准备五份适合看电影吃的零食。"
+      },
+      "rewards": {
+        "success": {
+          "exp": 80000,
+          "standing": 0.5
+        }
+      }
+    },
+    "q243": {
+      "name": "死者"
+    },
+    "q243.5": {
+      "image": "/files/quest/icon/leaf/q236",
+      "name": "火车",
+      "description": "Leaf想最后再坐一趟火车。\n···不去哪里。\nLeaf只是想···\n最后···再做一做还没有做过的事情。",
+      "successMessageText": "（Leaf一路沉默的坐在窗边，眼中不断闪过外面的景色）\n（泪水不断地从她眼角落下，一直到路途接近尾声都没有停下来过。）",
+      "conditionTexts": {
+        "C0": "在灯塔乘坐装甲列车撤离一次。"
+      },
+      "rewards": {
+        "success": {
+          "exp": 80000,
+          "standing": 0.5
+        }
+      }
+    },
+    "q244": {
+      "name": "抉择"
+    },
+    "q245": {
+      "image": "/files/quest/icon/leaf/q245",
+      "name": "灯火",
+      "description": "（前往灯塔的湖中小屋，取回Linna交付给你的东西吧。）",
+      "successMessageText": "······",
+      "conditionTexts": {
+        "C0": "在灯塔的湖中木屋取得Linna留下的安全箱。",
+        "C1": "在灯塔的湖中木屋取得Lantern写下的字条。"
+      },
+      "rewards": {
+        "success": {
+          "exp": 80000,
+          "standing": 0.5
+        }
+      }
+    },
+    "q246": {
+      "name": "抉择"
+    },
+    "q247": {
+      "image": "/files/quest/icon/leaf/q247",
+      "name": "燃料",
+      "description": "（Lantern在可以逃离这里的河边留下了一艘船，但燃料已经所剩无几，你需要自己找到一桶。去森林的地堡看看吧。）",
+      "successMessageText": "（你做到了。现在是时候逃离这里了。）",
+      "conditionTexts": {
+        "C0": "在森林的隐藏地堡中找到船只需要的燃料。"
+      },
+      "rewards": {
+        "success": {
+          "exp": 80000,
+          "standing": 4.0
+        }
+      }
+    },
+    "q248": {
+      "name": "彼岸"
+    },
+    "q249": {
+      "image": "/files/quest/icon/leaf/q249",
+      "name": "暮生羽蝶，破碎流火",
+      "description": "Leaf的事情已经解决了，如今，你必须将所有的责任都抗在自己肩上。\n整座塔科夫市全都像发了疯一般，无数士兵和暴徒一边厮杀着一边在不断的涌向灯塔，连那些只在夜晚出没的邪教徒都在拼命的向那里冲锋，他们的目的地只有一个——Linna此前所提到的那个地堡。\n你不知道到底发生了什么，又究竟是谁造就了这一切，但你知道你必须要做的事情是什么。\n不要让任何人阻挠遗弃者们与黑色军团的最后一场战斗。\n杀死他们。\n杀光这些早已被这座城市彻底腐化的罪人，和所有人一起迈向故事的结局吧。",
+      "successMessageText": "在鲜血的海洋里，你杀出了一条道路，是时候去看看Aster的情况了。",
+      "conditionTexts": {
+        "C0": "在灯塔击杀 12 名目标（在同一战局中完成）。",
+        "C1": "在海岸线击杀 7 名目标（在同一战局中完成）。",
+        "C2": "在森林击杀 7 名目标（在同一战局中完成）。",
+        "C3": "在工厂击杀 7 名目标（在同一战局中完成）。",
+        "C4": "在实验室击杀 7 名目标（在同一战局中完成）。",
+        "C5": "在塔科夫街区击杀 7 名目标（在同一战局中完成）。",
+        "C6": "在中心区击杀 7 名目标（在同一战局中完成）。",
+        "C7": "在立交桥击杀 7 名目标（在同一战局中完成）。",
+        "C8": "在海关击杀 7 名目标（在同一战局中完成）。",
+        "C9": "在储备站击杀 7 名目标（在同一战局中完成）。",
+        "C10": "击杀七名Boss单位。"
+      },
+      "rewards": {
+        "success": {
+          "exp": 200000
+        }
+      }
+    },
+    "c1stage7": {
+      "description": "你向Leaf坦诚了一切，现在，无论未来是什么样的，她都会和你一起面对。",
+      "chapterNotes": {
+        "started": "你向Leaf坦诚了一切，现在，无论未来是什么样的，她都会和你一起面对。",
+        "success": " "
+      },
+      "conditionTexts": {
+        "C0": "为了未来可能发生的事情做好准备，在实验室里帮助Leaf找到更多的血清。",
+        "C1": "等待Lantern的消息。"
+      }
+    },
+    "c1stage8": {
+      "description": "正常通过安检离开这里已无法奢望，但Lantern为你指出了另一条道路。\n那份能够让她帮助遗弃者们的血清毫无疑问会杀死她。为了一个不确定的希望去让一个人走向几乎注定的死亡，这真的是你想要的吗？",
+      "chapterNotes": {
+        "started": "正常通过安检离开这里已无法奢望，但Lantern为你指出了另一条道路。\n那份能够让她帮助遗弃者们的血清毫无疑问会杀死她。为了一个不确定的希望去让一个人走向几乎注定的死亡，这真的是你想要的吗？",
+        "success": "你迈向了一切的终点——又或者是一个崭新的未来。\n回头看吧，在无数由牺牲谱写的篇章里，只有你能找到一切的答案。"
+      },
+      "conditionTexts": {
+        "C0": "取回船只需要的燃油，送Leaf离开塔科夫。"
+      }
+    },
+    "c2stage5": {
+      "description": "Lantern向你说出了一切的真相，遗弃者们全部都是带有极端生理缺陷的女孩子，她们所有人都是基于一位完美的实验体而诞生的失败产物，为了推翻无名者而在塔科夫境内不断的与黑色军团厮杀。\nLantern没有告诉你骑士的真实身份，但对你而言，真相已经唾手可得。",
+      "chapterNotes": {
+        "started": "Lantern向你说出了一切的真相，遗弃者们全部都是带有极端生理缺陷的女孩子，她们所有人都是基于一位完美的实验体而诞生的失败产物，为了推翻无名者而在塔科夫境内不断的与黑色军团厮杀。\nLantern没有告诉你骑士的真实身份，但对你而言，真相已经唾手可得。",
+        "success": " "
+      },
+      "conditionTexts": {
+        "C0": "找到关于骑士和那位实验体的真相。",
+        "C1": "等待Lantern交付给你通行证。"
+      }
+    },
+    "c2stage6": {
+      "description": "Lantern与数十名黑色军团的士兵进行了一场血战。\n你无法得知Lantern身上到底发生了什么，伏击、欺骗、她的病症发作、又或者她找到了必须要开辟的通路——在这座城市里任何事情都有可能发生，你永远都无法窥清冰面下的世界。\nLantern依然将答应过你的通行证完好的取了回来，不要让她的牺牲白费。",
+      "chapterNotes": {
+        "started": "Lantern与数十名黑色军团的士兵进行了一场血战。\n你无法得知Lantern身上到底发生了什么，伏击、欺骗、她的病症发作、又或者她找到了必须要开辟的通路——在这座城市里任何事情都有可能发生，你永远都无法窥清冰面下的世界。\nLantern依然将答应过你的通行证完好的取了回来，不要让她的牺牲白费。",
+        "success": " "
+      },
+      "conditionTexts": {
+        "C0": "取回Lantern留下的物品。"
+      }
+    },
+    "c2stage7": {
+      "description": "平民、士兵、实验体、复仇者，没有哪一个词语能够准确的描述这群人。遗弃者们诞生于一场彻头彻尾的人造悲剧，但即使如此，她们却仍然点燃了自己破碎的躯壳，试图去烧尽那些埋藏于整个世界之下的阴霾。\n无人会为她们加冕，也无人会为她们喝彩，甚至若不是你亲眼见证，她们的故事或许会就这样无声地消逝在塔科夫里。\nLantern希望你可以带着Leaf一起离开塔科夫。然而，如果就此离开，在此后的人生里，你真的还能够宁静的回顾这一段过去吗？",
+      "chapterNotes": {
+        "started": "平民、士兵、实验体、复仇者，没有哪一个词语能够准确的描述这群人。遗弃者们诞生于一场彻头彻尾的人造悲剧，但即使如此，她们却仍然点燃了自己破碎的躯壳，试图去烧尽那些埋藏于整个世界之下的阴霾。\n无人会为她们加冕，也无人会为她们喝彩，甚至若不是你亲眼见证，她们的故事或许会就这样无声地消逝在塔科夫里。\nLantern希望你可以带着Leaf一起离开塔科夫。然而，如果就此离开，在此后的人生里，你真的还能够宁静的回顾这一段过去吗？",
+        "success": "即使整个世界已经堕落到了它癫狂的尽头，也依然会有人愿意为了矫正它而燃烧一切。"
+      },
+      "conditionTexts": {
+        "C0": "帮助遗弃者们救出骑士。"
+      }
+    }
+  }
+}

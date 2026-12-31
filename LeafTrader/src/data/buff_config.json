@@ -1,0 +1,4 @@
+{
+  "_说明": "Leaf 没有针剂类 buff 物品，本文件只作 data 结构占位（与 Aster 的 buff_config.json 同位置、同格式）。如果以后给 Leaf 加了针剂，在这里按 Buffs_<名称> 段写 buffs/skillBuffs，代码侧照 Aster 的读取方式接上即可。",
+  "buffs": []
+}
