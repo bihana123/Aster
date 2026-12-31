@@ -2172,7 +2172,7 @@ public partial class LeafTraderLoad
             "前往海关击杀Reshala", new List<string> { "bossBully" }, location: LocIdCustoms);
         // 221 Rouge 改档：+30突击步枪
         CreateLeafHuntQuest(Quest221Id, "Rouge", "······Leaf念累了。\n士兵先生自己看吧。",
-            "前往灯塔或破冰船消灭五名游荡者", RogueRoles, skillName: "Assault", skillPoints: 3000.0, includeBaseSkills: false);
+            "前往灯塔或破冰船消灭五名游荡者", RogueRoles, 5.0, skillName: "Assault", skillPoints: 3000.0, includeBaseSkills: false);
     }
 
     private void CreateLeafHuntQuest(string q, string name, string description, string goalText,

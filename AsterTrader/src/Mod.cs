@@ -1415,6 +1415,12 @@ public class AsterTraderLoad : IOnLoad
                 EnsureStatus(pmc, QuestStarterId, QuestStatusEnum.Success);
                 EnsureStatus(pmc, QuestChapterId, QuestStatusEnum.Started);
 
+                // 2026-12-31：q18 大海完成 → 自动解锁猎人 Jaeger（幂等；老档补解锁，新完成由 q18 奖励即时生效）
+                if (StatusOf(pmc, Quest18Id) >= QuestStatusEnum.Success)
+                {
+                    EnsureTraderUnlocked(pmc, JaegerTraderId);
+                }
+
                 // 阶段1（初识）：章节启动即 Started；完成 2.5 号任务（q25）后 Success
                 QuestStatusEnum q25 = StatusOf(pmc, Quest25Id);
                 EnsureStatus(pmc, QuestStory1Id, q25 >= QuestStatusEnum.Success ? QuestStatusEnum.Success : QuestStatusEnum.Started);
@@ -1834,10 +1840,54 @@ public class AsterTraderLoad : IOnLoad
                         TraderAccess.Logger?.Info("[Aster] EnsureAsterTraderInfo: 补 dialogueAvailable=true / unlocked=true（已存在条目）");
                     }
                 }
+                // 2026-12-31：q18 大海完成 → 自动解锁猎人 Jaeger（幂等；老档/读档时补齐）
+                if (StatusOf(pmc, Quest18Id) >= QuestStatusEnum.Success)
+                {
+                    EnsureTraderUnlocked(pmc, JaegerTraderId);
+                }
             }
             catch (Exception e)
             {
                 TraderAccess.Logger?.Warning("[Aster] EnsureAsterTraderInfo 异常: " + e.Message);
+            }
+        }
+
+        // 2026-12-31：幂等解锁任意原版商人（Unlocked 控制商店可进，DialogueAvailable 控制可进入对话），
+        // 只提升解锁字段，不覆盖玩家已积累的 standing / salesSum / loyaltyLevel。
+        internal static void EnsureTraderUnlocked(PmcData? pmc, string traderIdStr)
+        {
+            if (pmc?.TradersInfo == null || string.IsNullOrEmpty(traderIdStr)) return;
+            try
+            {
+                MongoId id = new MongoId(traderIdStr);
+                if (!pmc.TradersInfo.TryGetValue(id, out TraderInfo? info) || info == null)
+                {
+                    pmc.TradersInfo[id] = new TraderInfo
+                    {
+                        LoyaltyLevel = 1,
+                        SalesSum = 0,
+                        Standing = 0.2,
+                        Unlocked = true,
+                        Disabled = false,
+                        DialogueAvailable = true,
+                    };
+                    TraderAccess.Logger?.Info("[Aster] EnsureTraderUnlocked: 新建 TradersInfo 条目 " + traderIdStr + "（unlocked+dialogueAvailable=true）");
+                }
+                else
+                {
+                    bool changed = false;
+                    if (info.Unlocked != true) { info.Unlocked = true; changed = true; }
+                    if (info.Disabled != false) { info.Disabled = false; changed = true; }
+                    if (info.DialogueAvailable != true) { info.DialogueAvailable = true; changed = true; }
+                    if (changed)
+                    {
+                        TraderAccess.Logger?.Info("[Aster] EnsureTraderUnlocked: 解锁商人 " + traderIdStr + "（unlocked+dialogueAvailable=true）");
+                    }
+                }
+            }
+            catch (Exception e)
+            {
+                TraderAccess.Logger?.Warning("[Aster] EnsureTraderUnlocked 异常: " + e.Message);
             }
         }
 
@@ -2210,7 +2260,8 @@ public class AsterTraderLoad : IOnLoad
             new MongoId(AsterBiometricKeycardTpl),
             new MongoId(AsterSalineSolutionTpl),
             new MongoId(AsterPureStimTpl),
-            new MongoId(AsterPouchTpl)
+            new MongoId(AsterPouchTpl),
+            new MongoId(AsterToffeeTpl) // 太妃糖：只在普通食物散落点刷，不进空投/奖励池
         };
 
         public ExcludeAsterLootPatch() : base("aster.loot.exclude")
@@ -2531,14 +2582,14 @@ public class AsterTraderLoad : IOnLoad
     public const string DrugQuestUnlockVar = "65a00000000000000000015e"; // q24 完成或 q20 完成（q25 药物 AFS）
     public const string Quest26DoneVar = "65a000000000000000000160"; // q26 对话走完（q26 AFF，统一 Success）
 
-    // ===== v3.7.0：0号任务「自未来归塑万物」（开局可接，上交 800w 卢布+500 欧+1000 刀 → Aster 商店全解锁 + 小包）=====
+    // ===== v3.7.0：0号任务「自未来归塑万物」（开局可接，上交 200w 卢布+500 欧+1000 刀 → Aster 商店全解锁 + 5 盒太妃糖）=====
     // 完成后的解锁与小包恒久生效，不参与任何支线失败/重置逻辑。
     public const string Quest0Id = "65a0000000000000000004c0";        // 0号任务
     public const string Q0LevelCondId = "65a0000000000000000004c1";   // 0号 开局可接（等级≥1）
     public const string Q0RubCondId = "65a0000000000000000004c2";     // 0号 上交 8000000 卢布
     public const string Q0EurCondId = "65a0000000000000000004c3";     // 0号 上交 500 欧元
     public const string Q0UsdCondId = "65a0000000000000000004c4";     // 0号 上交 1000 美元
-    public const string Q0PouchRewardId = "65a0000000000000000004c5"; // 0号 未知奖励：Aster的小包
+    public const string Q0PouchRewardId = "65a0000000000000000004c5"; // 0号 奖励：太妃糖（原小包奖励位）
     public const string Q21UnknownStandingId = "65a0000000000000000004c6"; // q21 猎人的忠告 未知奖励：+0.1 Aster 好感
     public const string EuroTpl = "569668774bdc2da2298b4568";         // 欧元（v3.7.1 修正：此前与美元写反）
     public const string UsdTpl = "5696686a4bdc2da3298b456a";          // 美元
@@ -2570,6 +2621,8 @@ public class AsterTraderLoad : IOnLoad
     public const string AsterSpecialSyringeTpl = "65a000000000000000000304"; // 特殊注射器（q30 目标，一次性注射器基底）
     public const string AsterBiometricKeycardTpl = "65a000000000000000000305"; // 生物识别钥匙卡（7 次，开所有钥匙卡锁+四图门票，商店）
     public const string AsterSalineSolutionTpl = "65a000000000000000000306"; // 零号溶剂（q31 目标，盐水瓶 nacl 基底）
+    public const string AsterToffeeTpl = "65a0000000000000000005f4"; // 太妃糖（原版白糖基底，普通食物刷点，只能卖给 Leaf）
+    public const string ToffeeAssortId = "65a0000000000000000003f9"; // 太妃糖商店报价条目 id（约定 q5 完成后解锁，7 白糖换 1，基础限购 1，随好感倍率增库存）
     // -- 新任务 id（1 段）--
     public const string Quest75Id = "65a000000000000000000310"; // q7.5 武器
     public const string Quest28Id = "65a000000000000000000311"; // q28（隐藏对话）
@@ -2892,6 +2945,7 @@ public class AsterTraderLoad : IOnLoad
         CreateAsterRestoreStim();
         CreateAsterPureStim();
         CreateAsterPouch();
+        CreateAsterToffee();
         CreateAsterDeagleAmmo();
         CreateAsterDeagleMag14();
         CreateAster50Cal();
@@ -2974,7 +3028,8 @@ public class AsterTraderLoad : IOnLoad
                     [new MongoId(DeagleAmmoAssortId)] = new MongoId(Quest75Id),
                     [new MongoId(BiometricAssortId)] = new MongoId(Quest30Id),
                     [new MongoId(RejectionSerumAssortId)] = new MongoId(Quest30Id),
-                    [new MongoId(PureStimAssortId)] = new MongoId(Quest30Id)
+                    [new MongoId(PureStimAssortId)] = new MongoId(Quest30Id),
+                    [new MongoId(ToffeeAssortId)] = new MongoId(Quest5Id) // 太妃糖：约定任务(q5)完成后解锁
                     // v2.54：PouchAssortId 解锁映射已删——小包不再商店出售，改为 q41 直接奖励
                 },
                 ["fail"] = new Dictionary<MongoId, MongoId>()
@@ -3107,6 +3162,7 @@ public class AsterTraderLoad : IOnLoad
         InjectAsterClueSpawns();
         InjectAsterParrotSpawns();
         InjectAsterStorySpawns();
+        InjectAsterToffeeSpawns();
         ResetQ41LegacyCounters();
 
         // v4.9.7：保险整包掷骰概率——从 base.json insurance 读取（整包全回保 / 整包不回 二选一）
@@ -3151,6 +3207,7 @@ public class AsterTraderLoad : IOnLoad
             Detail("[Aster] 开发者解锁开关: 开（unlock_all_quests=true）——全部 Aster 任务将在任务列表同步时置为可接");
         }
         EnforceAsterRagfairBlacklist();
+        EnforceToffeeSellRules();
 
         TraderAccess.Traders = _tradersTable;
         TraderAccess.TemplateTable = _templateTable;
@@ -3438,7 +3495,8 @@ public class AsterTraderLoad : IOnLoad
             MessengerLetterTpl,
             AsterDeagleMag14Tpl,
             AsterDeagleAmmoTpl,
-            IrinaNecklaceTpl
+            IrinaNecklaceTpl,
+            AsterToffeeTpl // 太妃糖：禁止跳蚤市场出售
         };
         foreach (string id in exclusive)
         {
@@ -3532,7 +3590,7 @@ public class AsterTraderLoad : IOnLoad
                     BuffType = "HealthRate",
                     Chance = 1.0,
                     Delay = 1.0,
-                    Duration = 300.0,
+                    Duration = 150.0,
                     SkillName = "",
                     Value = 6.0
                 },
@@ -3558,7 +3616,7 @@ public class AsterTraderLoad : IOnLoad
                     Value = 0.0
                 }
             };
-            Detail("[Aster] Registered stimulator buff: Buffs_AsterBlood (HealthRate +6 HP/s 300 s, RemoveAllBloodLosses 60 s, Antidote 60 s)");
+            Detail("[Aster] Registered stimulator buff: Buffs_AsterBlood (HealthRate +6 HP/s 150 s, RemoveAllBloodLosses 60 s, Antidote 60 s)");
         }
         catch (Exception ex)
         {
@@ -3630,8 +3688,8 @@ public class AsterTraderLoad : IOnLoad
                     [(HealthFactor)3] = new EffectsHealthProperties { Value = 30.0 },
                     [(HealthFactor)2] = new EffectsHealthProperties { Value = 30.0 }
                 },
-                MaxHpResource = 24,
-                MaximumNumberOfUsage = 24,
+                MaxHpResource = 8,
+                MaximumNumberOfUsage = 8,
                 CanSellOnRagfair = false
             },
             AddToHandbook = false,
@@ -4001,6 +4059,49 @@ public class AsterTraderLoad : IOnLoad
         ItemCreated("[Aster] Zero solvent created: " + (string) result.ItemId);
     }
 
+    // 太妃糖：原版白糖（item_food_sugar）基底，属性同原版糖；无货值（手册价 150），
+    // 不可上跳蚤、不可卖给其他商人，只能卖给 Leaf 商店；刷新复用原版白糖的食物散落点与权重。
+    private const string SugarBaseTpl = "59e3577886f774176a362503"; // 原版一包糖
+    private const string SugarParentId = "5448e8d04bdc2ddf718b4569"; // Food
+
+    private void CreateAsterToffee()
+    {
+        CreateItemResult result = _customItemService.CreateItemFromClone(new NewItemFromCloneDetails
+        {
+            ItemTplToClone = new MongoId(SugarBaseTpl),
+            NewId = new MongoId(AsterToffeeTpl),
+            ParentId = new MongoId(SugarParentId),
+            NewItemName = "item_food_toffee_aster",
+            OverrideProperties = new TemplateItemProperties
+            {
+                CanSellOnRagfair = false
+            },
+            AddToHandbook = false,
+            AddToFleaPriceDb = false,
+            AddToWeaponShelf = false,
+            Locales = BuildItemLocales(AsterToffeeTpl, new Dictionary<string, LocaleDetails>
+            {
+                ["ch"] = new LocaleDetails { Name = "太妃糖", ShortName = "太妃糖",
+                    Description = "一盒板板正正的太妃糖，无论谁收到它都会开心很久吧。" },
+            })
+        }, null);
+        if (!result.Success)
+        {
+            _logger.Warning("[Aster] Toffee creation failed: " + string.Join("; ", result.Errors));
+            return;
+        }
+        FixClobberedProps(SugarBaseTpl, AsterToffeeTpl);
+        if (_templateTable.Items.TryGetValue(new MongoId(AsterToffeeTpl), out TemplateItem? tf) && tf.Properties != null)
+        {
+            tf.Properties.CanSellOnRagfair = false;
+            tf.Properties.Prefab.Path = "aster_toffee.bundle";
+            // 使用模型（手持/吃喝动画容器 prefab）：基于原版 item_food_sugar_container.bundle 重打包的 aster_toffee_use.bundle，
+            // 自带材质 item_food_sugar_LOD0 的贴图引用已指向 aster_toffee_textures.bundle（太妃糖贴图），动画/音效沿用原版
+            tf.Properties.UsePrefab.Path = "aster_toffee_use.bundle";
+        }
+        ItemCreated("[Aster] Toffee created: " + (string) result.ItemId + " (prefab aster_toffee.bundle, useprefab aster_toffee_use.bundle)");
+    }
+
     /// <summary>
     /// 万能钥匙卡（生物识别卡）作为所有地图的通行证：
     /// 1) 把卡 id 加入 Base.AccessKeys / AccessKeysPvE（去重）；
@@ -4076,8 +4177,8 @@ public class AsterTraderLoad : IOnLoad
                     [(DamageEffectType)4] = new EffectsDamageProperties { Delay = 0.0, Duration = 60.0, FadeOut = 0.0 },
                     [(DamageEffectType)6] = new EffectsDamageProperties { Delay = 0.0, Duration = 60.0, FadeOut = 0.0 }
                 },
-                MaxHpResource = 3,
-                MaximumNumberOfUsage = 3,
+                MaxHpResource = 6,
+                MaximumNumberOfUsage = 6,
                 CanSellOnRagfair = false
             },
             AddToHandbook = false,
@@ -4747,7 +4848,9 @@ public class AsterTraderLoad : IOnLoad
             new StorySpawnSpec(87.55058f, 5.487781f, -278.0865f, AsterTrazodoneTpl, 2.0, false, "drug3", "街区药店3-曲唑酮"),
             // q30：芭蕾舞者家（伊琳娜旧宅），空白卡片 + 特殊注射器，吸附到两个不同原生表面；注射器附近无点才强制
             new StorySpawnSpec(36.41417f, 13.07655f, 151.3206f, AsterBlankCardTpl, 2.0, false, "blankcard", "街区芭蕾舞者家-空白卡片", true),
-            new StorySpawnSpec(39.59414f, 12.93521f, 156.3007f, AsterSpecialSyringeTpl, 2.0, false, "specialsyringe", "街区芭蕾舞者家-特殊注射器", true)
+            new StorySpawnSpec(39.59414f, 12.93521f, 156.3007f, AsterSpecialSyringeTpl, 2.0, false, "specialsyringe", "街区芭蕾舞者家-特殊注射器", true),
+            // 太妃糖：在坐标 (34.86574, 3.623158, 222.0484) 附近的原生食物刷点（food_zone_Leo_Rare (90)，约 0.23m）每局固定额外刷一包
+            new StorySpawnSpec(34.86574f, 3.623158f, 222.0484f, AsterToffeeTpl, 2.0, false, "toffee_p3", "街区太妃糖固定点")
         });
 
         // 储备站：邪教徒笔记 + 邪教房1护身符（同坐标，吸附到相邻表面）+ 邪教房2护身符
@@ -4996,6 +5099,288 @@ public class AsterTraderLoad : IOnLoad
         else
         {
             _logger.Warning("[Aster] Cannot enforce props for " + tplId + ": template not found");
+        }
+    }
+
+    // 太妃糖售卖规则：其他商人一律不收（写入各商人 items_buy_prohibited.id_list，服务端 TraderHelper.TraderBuysItem 直接拒收），
+    // 只有 Leaf 商店（65a0000000000000000000e9）保持可收购；跳蚤市场由 CanSellOnRagfair=false + ragfair 黑名单双保险。
+    private void EnforceToffeeSellRules()
+    {
+        try
+        {
+            MongoId toffee = new MongoId(AsterToffeeTpl);
+            MongoId leafId = new MongoId("65a0000000000000000000e9");
+            int blocked = 0;
+            foreach (KeyValuePair<MongoId, Trader> kv in _tradersTable)
+            {
+                if (kv.Key == leafId)
+                {
+                    continue; // Leaf 的商店继续收购太妃糖
+                }
+                TraderBase? tb = kv.Value?.Base;
+                if (tb?.ItemsBuy == null)
+                {
+                    continue; // 本就不收货的商人（例如 Aster 自己）无需处理
+                }
+                if (tb.ItemsBuyProhibited == null)
+                {
+                    tb.ItemsBuyProhibited = new ItemBuyData
+                    {
+                        Category = new HashSet<MongoId>(),
+                        IdList = new HashSet<MongoId>()
+                    };
+                }
+                if (tb.ItemsBuyProhibited.Category == null)
+                {
+                    tb.ItemsBuyProhibited.Category = new HashSet<MongoId>();
+                }
+                if (tb.ItemsBuyProhibited.IdList == null)
+                {
+                    tb.ItemsBuyProhibited.IdList = new HashSet<MongoId>();
+                }
+                if (tb.ItemsBuyProhibited.IdList.Add(toffee))
+                {
+                    blocked++;
+                }
+            }
+            Detail("[Aster] Toffee sell rules: prohibited for " + blocked + " traders (Leaf shop keeps buying)");
+        }
+        catch (Exception ex)
+        {
+            _logger.Warning("[Aster] EnforceToffeeSellRules failed: " + ex.Message);
+        }
+    }
+
+    // 太妃糖刷新：复用原版白糖的刷新参数——所有地图的 looseLoot 里，凡候选列表含原版糖（59e3577886f774176a362503）的普通食物散落点，
+    // 按原版糖的同一 composedKey 权重追加一条太妃糖候选（同点位概率、同相对权重，等于把原版糖在该点的候选池复制一份给它）。
+    private void InjectAsterToffeeSpawns()
+    {
+        try
+        {
+            MongoId sugar = new MongoId(SugarBaseTpl);
+            MongoId toffee = new MongoId(AsterToffeeTpl);
+            // 运动包 / 抽屉改为按每张地图容器池的当前总权重反算固定权重，保证单容器概率统一：
+            // 运动包目标 3%，抽屉目标 2%（weight = total * p / (1 - p)，生成时仍按原版机制只掷一次）。
+            const float DuffleToffeeProbability = 0.03f;
+            const float DrawerToffeeProbability = 0.02f;
+            HashSet<string> duffleContainerIds = new HashSet<string> { "578f87a3245977356274f2cb", "61aa1e9a32a4743c3453d2cf" };
+            const string DrawerContainerId = "578f87b7245977356274f2cd";
+            // 夹克（衣服）本身不含原版糖：直接用预先算好的固定权重注入，运行期不做任何概率计算（和原版条目一样只是静态权重）。
+            // 目标：夹克单容器约 6.5%（5%~8%）；具体生成时仍按原版机制随机浮动。
+            // 不含黄色任务夹克 lc_cloth_jacket_yellow_quest（5937ef2b86f77408a47244b3，只刷任务钥匙）。
+            Dictionary<string, Dictionary<string, float>> extraWeightsByMap = new Dictionary<string, Dictionary<string, float>>
+            {
+                ["Bigmap"] = new Dictionary<string, float> { ["578f8778245977358849a9b5"] = 13148f, ["59387ac686f77401442ddd61"] = 233f, ["5914944186f774189e5e76c2"] = 3f, ["578f87b7245977356274f2cd"] = 18861f },
+                ["Factory4Day"] = new Dictionary<string, float> { ["578f8778245977358849a9b5"] = 7254f, ["578f87b7245977356274f2cd"] = 2585f },
+                ["Factory4Night"] = new Dictionary<string, float> { ["578f8778245977358849a9b5"] = 7170f, ["578f87b7245977356274f2cd"] = 2555f },
+                ["FactoryEvent"] = new Dictionary<string, float> { ["578f8778245977358849a9b5"] = 522f, ["578f87b7245977356274f2cd"] = 351f },
+                ["Interchange"] = new Dictionary<string, float> { ["578f8778245977358849a9b5"] = 8325f, ["578f87b7245977356274f2cd"] = 12171f },
+                ["Laboratory"] = new Dictionary<string, float> { ["578f8778245977358849a9b5"] = 3197f, ["578f87b7245977356274f2cd"] = 11619f },
+                ["LaboratoryDark"] = new Dictionary<string, float> { ["578f8778245977358849a9b5"] = 815f, ["578f87b7245977356274f2cd"] = 2961f },
+                ["LaboratoryEvent"] = new Dictionary<string, float> { ["578f8778245977358849a9b5"] = 3156f, ["578f87b7245977356274f2cd"] = 11469f },
+                ["Labyrinth"] = new Dictionary<string, float> { ["67adf4a95247ac91530fcec7"] = 152f },
+                ["Lighthouse"] = new Dictionary<string, float> { ["578f8778245977358849a9b5"] = 17527f, ["578f87b7245977356274f2cd"] = 24588f },
+                ["RezervBase"] = new Dictionary<string, float> { ["578f8778245977358849a9b5"] = 13276f, ["578f87b7245977356274f2cd"] = 86906f },
+                ["Sandbox"] = new Dictionary<string, float> { ["578f8778245977358849a9b5"] = 469f, ["578f87b7245977356274f2cd"] = 13675f },
+                ["SandboxHigh"] = new Dictionary<string, float> { ["578f8778245977358849a9b5"] = 854f, ["578f87b7245977356274f2cd"] = 24917f },
+                ["Shoreline"] = new Dictionary<string, float> { ["578f8778245977358849a9b5"] = 15014f, ["578f87b7245977356274f2cd"] = 14165f },
+                ["TarkovStreets"] = new Dictionary<string, float> { ["578f8778245977358849a9b5"] = 18300f, ["578f87b7245977356274f2cd"] = 122161f },
+                ["Terminal"] = new Dictionary<string, float> { ["578f8778245977358849a9b5"] = 579f, ["578f87b7245977356274f2cd"] = 756f },
+                ["Woods"] = new Dictionary<string, float> { ["578f8778245977358849a9b5"] = 5895f, ["578f87b7245977356274f2cd"] = 12182f }
+            };
+            int attached = 0;
+            foreach (System.Reflection.PropertyInfo prop in typeof(LocationTable).GetProperties())
+            {
+                if (prop.PropertyType != typeof(Location))
+                {
+                    continue;
+                }
+                if (prop.GetValue(_locationTable) is not Location loc)
+                {
+                    continue;
+                }
+                var looseLoot = loc.LooseLoot;
+                if (looseLoot == null)
+                {
+                    continue;
+                }
+                string mapLabel = prop.Name;
+                extraWeightsByMap.TryGetValue(mapLabel, out Dictionary<string, float>? extraWeights);
+                looseLoot.AddTransformer(ll =>
+                {
+                    if (ll?.Spawnpoints == null)
+                    {
+                        return ll;
+                    }
+                    int addedPoints = 0, addedCandidates = 0;
+                    List<Spawnpoint> outPoints = new List<Spawnpoint>();
+                    foreach (Spawnpoint sp in ll.Spawnpoints)
+                    {
+                        SpawnpointTemplate? tpl = sp.Template;
+                        if (tpl?.Items == null || sp.ItemDistribution == null)
+                        {
+                            outPoints.Add(sp);
+                            continue;
+                        }
+                        List<SptLootItem> items = tpl.Items as List<SptLootItem> ?? tpl.Items.ToList();
+                        if (!items.Any(it => it.Template == sugar))
+                        {
+                            outPoints.Add(sp);
+                            continue;
+                        }
+                        List<LooseLootItemDistribution> dist = sp.ItemDistribution as List<LooseLootItemDistribution> ?? sp.ItemDistribution.ToList();
+                        HashSet<string> usedKeys = new HashSet<string>();
+                        foreach (SptLootItem it in items)
+                        {
+                            if (it.ComposedKey != null) usedKeys.Add(it.ComposedKey);
+                        }
+                        foreach (LooseLootItemDistribution d in dist)
+                        {
+                            if (d.ComposedKey?.Key != null) usedKeys.Add(d.ComposedKey.Key);
+                        }
+                        bool changed = false;
+                        foreach (SptLootItem sugarItem in items.Where(it => it.Template == sugar).ToList())
+                        {
+                            if (sugarItem.ComposedKey == null) continue;
+                            if (items.Any(it => it.Template == toffee && it.ComposedKey == sugarItem.ComposedKey)) continue; // 已注入过
+                            LooseLootItemDistribution? sugarDist = dist.FirstOrDefault(d => d.ComposedKey?.Key == sugarItem.ComposedKey);
+                            if (sugarDist == null) continue;
+                            string newKey = NextFreeComposedKey(usedKeys);
+                            usedKeys.Add(newKey);
+                            items.Add(sugarItem with { Id = new MongoId(), Template = toffee, ComposedKey = newKey });
+                            dist.Add(new LooseLootItemDistribution
+                            {
+                                ComposedKey = new ComposedKey { Key = newKey },
+                                RelativeProbability = sugarDist.RelativeProbability
+                            });
+                            changed = true;
+                            addedCandidates++;
+                        }
+                        if (changed)
+                        {
+                            outPoints.Add(sp with { Template = tpl with { Items = items }, ItemDistribution = dist });
+                            addedPoints++;
+                        }
+                        else
+                        {
+                            outPoints.Add(sp);
+                        }
+                    }
+                    if (addedPoints > 0)
+                    {
+                        ll.Spawnpoints = outPoints;
+                        SpawnInjected("[Aster] Injected toffee into " + addedPoints + " food spawnpoints (" + addedCandidates + " candidates) on " + mapLabel);
+                    }
+                    return ll;
+                });
+                attached++;
+                // 静态容器（箱子/柜子/冰箱等）里也会按 staticLoot.json 的 itemDistribution 刷原版糖；
+                // 同样按“同权重追加一条太妃糖候选”的方式注入，保证太妃糖确实进入常规静态战利品池（幂等，重复触发不会重复追加）。
+                var staticLoot = loc.StaticLoot;
+                if (staticLoot != null)
+                {
+                    bool staticLogged = false;
+                    staticLoot.AddTransformer(sl =>
+                    {
+                        if (sl == null)
+                        {
+                            return sl;
+                        }
+                        int containers = 0, entries = 0, extraContainers = 0;
+                        foreach (KeyValuePair<MongoId, StaticLootDetails> kv in sl)
+                        {
+                            StaticLootDetails? details = kv.Value;
+                            if (details?.ItemDistribution == null)
+                            {
+                                continue;
+                            }
+                            List<ItemDistribution> distribution = details.ItemDistribution as List<ItemDistribution> ?? details.ItemDistribution.ToList();
+                            if (distribution.Any(d => d.Tpl == toffee))
+                            {
+                                continue; // 已注入过
+                            }
+                            string containerId = kv.Key.ToString();
+                            bool isDuffle = duffleContainerIds.Contains(containerId);
+                            bool isDrawer = containerId == DrawerContainerId;
+                            if (isDuffle || isDrawer)
+                            {
+                                double baseTotal = 0;
+                                foreach (ItemDistribution d in distribution)
+                                {
+                                    baseTotal += d.RelativeProbability ?? 0f;
+                                }
+                                if (baseTotal <= 0)
+                                {
+                                    continue;
+                                }
+                                double target = isDuffle ? DuffleToffeeProbability : DrawerToffeeProbability;
+                                float weight = (float)Math.Round(baseTotal * target / (1.0 - target), 2);
+                                distribution.Add(new ItemDistribution { Tpl = toffee, RelativeProbability = weight });
+                                details.ItemDistribution = distribution;
+                                containers++;
+                                entries++;
+                                extraContainers++;
+                                continue;
+                            }
+                            List<ItemDistribution> sugarEntries = distribution.Where(d => d.Tpl == sugar).ToList();
+                            float extraWeight = 0f;
+                            bool isExtra = extraWeights != null && extraWeights.TryGetValue(kv.Key.ToString(), out extraWeight);
+                            if (sugarEntries.Count == 0 && !isExtra)
+                            {
+                                continue;
+                            }
+                            if (isExtra)
+                            {
+                                distribution.Add(new ItemDistribution { Tpl = toffee, RelativeProbability = extraWeight });
+                                entries++;
+                                extraContainers++;
+                            }
+                            else
+                            {
+                                foreach (ItemDistribution s in sugarEntries)
+                                {
+                                    distribution.Add(new ItemDistribution { Tpl = toffee, RelativeProbability = s.RelativeProbability });
+                                    entries++;
+                                }
+                            }
+                            details.ItemDistribution = distribution;
+                            containers++;
+                        }
+                        if (containers > 0)
+                        {
+                            _nSpawn += containers;
+                            if (!staticLogged)
+                            {
+                                staticLogged = true;
+                                _logger.Info("[Aster] 太妃糖静态容器池注入 " + mapLabel + ": " + containers + " 个容器类型（含糖容器沿用同权重" + (extraContainers > 0 ? "；夹克约 6.5%、运动包 3%、抽屉 2%，特殊容器 " + extraContainers + " 个" : "") + "）, 追加 " + entries + " 条候选");
+                                if (_verboseLoadLog) _logger.Debug("[Aster] Injected toffee into " + containers + " static loot container types on " + mapLabel);
+                            }
+                        }
+                        return sl;
+                    });
+                }
+            }
+            Detail("[Aster] Toffee spawn injection attached to " + attached + " maps (same spawnpoints/weights as vanilla sugar)");
+        }
+        catch (Exception ex)
+        {
+            _logger.Warning("[Aster] InjectAsterToffeeSpawns failed: " + ex.Message);
+        }
+    }
+
+    private static string NextFreeComposedKey(HashSet<string> used)
+    {
+        // composedKey 由客户端/服务端当作候选字典键，保证点内唯一即可；沿用原版的纯数字风格
+        long seed = 700000000L + AsterToffeeTpl.GetHashCode() % 100000000L;
+        if (seed < 0) seed = -seed;
+        while (true)
+        {
+            string k = seed.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            if (used.Add(k))
+            {
+                return k;
+            }
+            seed++;
         }
     }
 
@@ -7092,6 +7477,7 @@ public class AsterTraderLoad : IOnLoad
             TraderId = null
         });
         loc[new MongoId(DA[33])] = "说起来，我遇到了一个女孩子。";
+        origins[new MongoId(DA[33])] = "fields.q1422Button";
 
         // 正常开场 NPC（state 0，q26 不可接时）：Aster”唔·······” -> 主菜单 state 2
         lines.Add(new TraderDialogLine
@@ -8943,7 +9329,7 @@ public class AsterTraderLoad : IOnLoad
 					BuffType = "WeightLimit",
 					Chance = 1.0,
 					Delay = 1.0,
-					Duration = 1200.0,
+					Duration = 600.0,
 					SkillName = "",
 					Value = 1.0
 				},
@@ -8953,9 +9339,9 @@ public class AsterTraderLoad : IOnLoad
 					BuffType = "DamageModifier",
 					Chance = 1.0,
 					Delay = 1.0,
-					Duration = 1200.0,
+					Duration = 600.0,
 					SkillName = "",
-					Value = -0.4
+					Value = -0.2
 				},
 				new StimulatorBuff
 				{
@@ -8963,7 +9349,7 @@ public class AsterTraderLoad : IOnLoad
 					BuffType = "MaxStamina",
 					Chance = 1.0,
 					Delay = 1.0,
-					Duration = 1200.0,
+					Duration = 600.0,
 					SkillName = "",
 					Value = 100.0
 				},
@@ -8973,12 +9359,12 @@ public class AsterTraderLoad : IOnLoad
 					BuffType = "StaminaRate",
 					Chance = 1.0,
 					Delay = 1.0,
-					Duration = 1200.0,
+					Duration = 600.0,
 					SkillName = "",
-					Value = 20.0
+					Value = 10.0
 				}
 			};
-			Detail("[Aster] Registered stimulator buff: Buffs_AsterCombat (WeightLimit +100%, DamageModifier -40%, MaxStamina +100, StaminaRate +20, 1200s)");
+			Detail("[Aster] Registered stimulator buff: Buffs_AsterCombat (WeightLimit +100%, DamageModifier -20%, MaxStamina +100, StaminaRate +10, 600s)");
 		}
 		catch (Exception ex)
 		{
@@ -9137,8 +9523,8 @@ public class AsterTraderLoad : IOnLoad
 			OverrideProperties = new TemplateItemProperties
 			{
 				StimulatorBuffs = "Buffs_AsterCombat",
-				MaxHpResource = 3,
-				MaximumNumberOfUsage = 3,
+				MaxHpResource = 6,
+				MaximumNumberOfUsage = 6,
 				CanSellOnRagfair = false
 			},
 			AddToHandbook = false,
@@ -9168,8 +9554,8 @@ public class AsterTraderLoad : IOnLoad
 	{
 		if (_templateTable.Items.TryGetValue(new MongoId("65a0000000000000000001ad"), out TemplateItem value) && value.Properties != null)
 		{
-			value.Properties.MaximumNumberOfUsage = 3;
-			value.Properties.MaxHpResource = 3;
+			value.Properties.MaximumNumberOfUsage = 6;
+			value.Properties.MaxHpResource = 6;
 			value.Properties.StimulatorBuffs = "Buffs_AsterCombat";
 			value.Properties.CanSellOnRagfair = false;
 			value.Properties.QuestItem = false;
@@ -9384,8 +9770,8 @@ public class AsterTraderLoad : IOnLoad
 		FixClobberedProps("6a60f36fb3d057447a095aee", "65a0000000000000000001b0");
 		if (_templateTable.Items.TryGetValue(new MongoId("65a0000000000000000001b0"), out TemplateItem value) && value.Properties != null)
 		{
-			// v4.9.9：后坐力系数 -20 → -40、发热 2.0 → 1.5（用户要求；可在 items_trader.json 的 props 中覆盖）
-			value.Properties.AmmoRec = -40.0;
+			// 后坐力系数 -50、发热 1.5（最终值可在 items_trader.json 的 props 中覆盖）
+			value.Properties.AmmoRec = -50.0;
 			value.Properties.HeatFactor = 1.5;
 			value.Properties.Prefab.Path = "aster_irina_50ae.bundle";
 		}
@@ -10142,7 +10528,9 @@ private void CreateQuest3()
 				AssortUnlockReward(AU[3], "65a0000000000000000001a5", "65a0000000000000000001a1"),
 				ExpReward(D[24], 12000.0),
 				StandingReward(D[25], "65a0000000000000000000a2", 1.0),
-				ItemReward(D[26], "65a0000000000000000001a4", 1.0)
+				ItemReward(D[26], "65a0000000000000000001a4", 1.0),
+				ItemReward("65a0000000000000000005f9", AsterToffeeTpl, 1.0),
+				AssortUnlockReward(AU[11], ToffeeAssortId, AsterToffeeTpl)
 			},
 			["Fail"] = new List<Reward>()
 		};
@@ -10227,7 +10615,7 @@ private void CreateQuest3()
 		quest.ChangeQuestMessageText = "任务已更新。";
 		quest.Rewards = new Dictionary<string, List<Reward>>
 		{
-			["Started"] = new List<Reward> { ItemReward(D[29], "65a0000000000000000001a1", 3.0) },
+			["Started"] = new List<Reward> { ItemReward(D[29], "65a0000000000000000001a1", 1.0) },
 			["Success"] = new List<Reward>
 			{
 				ExpReward(D[27], 50000.0),
@@ -10630,8 +11018,10 @@ private void CreateQuest3()
 				ItemReward(D[48], "5b6d9ce188a4501afc1b2b25", 1.0, unknown: true),
 				ItemReward(D[51], "65a0000000000000000001b0", 300.0, unknown: true),
 				ItemReward("65a0000000000000000005f1", AsterBiometricKeycardTpl, 1.0, unknown: true),
-				ItemReward("65a0000000000000000005f2", AsterCombatStimTpl, 3.0, unknown: true),
-				ItemReward("65a0000000000000000005f3", AsterRejectionSerumTpl, 1.0, unknown: true)
+				ItemReward("65a0000000000000000005f2", AsterCombatStimTpl, 1.0, unknown: true),
+				ItemReward("65a0000000000000000005f3", AsterRejectionSerumTpl, 1.0, unknown: true),
+				ItemReward("65a0000000000000000005fa", AsterToffeeTpl, 1.0, unknown: true),
+				ItemReward("65a0000000000000000005fb", AsterToffeeTpl, 1.0, unknown: true)
 			},
 			["Fail"] = new List<Reward>()
 		};
@@ -12323,7 +12713,14 @@ private void CreateQuest3()
 			Rewards = new Dictionary<string, List<Reward>>
 			{
 				["Started"] = new List<Reward>(),
-				["Success"] = new List<Reward> { ItemReward("65a0000000000000000004c5", "65a0000000000000000001a0", 1.0, unknown: true) },
+				["Success"] = new List<Reward>
+				{
+					ItemReward("65a0000000000000000004c5", AsterToffeeTpl, 1.0, unknown: false),
+					ItemReward("65a0000000000000000005f5", AsterToffeeTpl, 1.0, unknown: false),
+					ItemReward("65a0000000000000000005f6", AsterToffeeTpl, 1.0, unknown: false),
+					ItemReward("65a0000000000000000005f7", AsterToffeeTpl, 1.0, unknown: false),
+					ItemReward("65a0000000000000000005f8", AsterToffeeTpl, 1.0, unknown: false)
+				},
 				["Fail"] = new List<Reward>()
 			},
 			Status = QuestStatusEnum.AvailableForStart,
@@ -12414,7 +12811,11 @@ private void CreateQuest3()
                 {
                     ExpReward(R[5], 2000.0),
                     // v3.7.0：q18 好感奖励改为未知奖励（q20 同款 Unknown=true，完成后才揭晓）
-                    StandingReward(R[6], TraderId, -0.6, true)
+                    StandingReward(R[6], TraderId, -0.6, true),
+                    // 2026-12-31：q18 大海完成 → 自动解锁猎人 Jaeger（原版 TraderUnlock + TraderDialogueUnlock 奖励，
+                    // 与猎人原版解锁任务同款机制；老档由 EnsureTraderUnlocked 幂等补解锁）
+                    TraderUnlockReward(R[4], JaegerTraderId),
+                    TraderDialogueUnlockReward(R[7], JaegerTraderId)
                 },
                 ["Fail"] = new List<Reward>()
             },
@@ -14698,6 +15099,8 @@ private void CreateQuest3()
         // v4.7.2：是否把该物品注册进游戏内手册(F1)。默认 false=不注册（原版行为，图标不现场重渲）。
         // 只有真正会触发 "node for item id ... is null" 的物品才单独置 true，别全开。
         public bool? AddToHandbook { get; set; }
+        // 手册价格（卢布）：不写或 0 = 原行为（Price 恒 0，无货值）；写正数则手册条目按该价，卖出给 Leaf 时按此估价
+        public double? HandbookPrice { get; set; }
     }
 
     private class ItemLocaleLang
@@ -15475,6 +15878,48 @@ private void CreateQuest3()
         };
     }
 
+    // 2026-12-31：解锁商人（商店可进，原版 RewardType.TraderUnlock）
+    private static Reward TraderUnlockReward(string id, string traderId)
+    {
+        return new Reward
+        {
+            Id = new MongoId(id),
+            Type = RewardType.TraderUnlock,
+            Target = traderId,
+            Unknown = false,
+            GameMode = new List<string>(),
+            IllustrationConfig = new IllustrationConfig
+            {
+                Image = "",
+                BigImage = "",
+                IsBigImage = false
+            },
+            IsHidden = false,
+            IsImportant = false
+        };
+    }
+
+    // 2026-12-31：解锁商人对话（可进入对话/Narrate，原版 RewardType.TraderDialogueUnlock）
+    private static Reward TraderDialogueUnlockReward(string id, string traderId)
+    {
+        return new Reward
+        {
+            Id = new MongoId(id),
+            Type = RewardType.TraderDialogueUnlock,
+            Target = traderId,
+            Unknown = false,
+            GameMode = new List<string>(),
+            IllustrationConfig = new IllustrationConfig
+            {
+                Image = "",
+                BigImage = "",
+                IsBigImage = false
+            },
+            IsHidden = false,
+            IsImportant = false
+        };
+    }
+
     // GlobalVariable 奖励：任务完成时写入档案变量，并把值放进同一响应的 ProfileChange.VariableValues，
     // 供后续任务的 GlobalVariableValue 条件使用（原版 RewardType.GlobalVariable 同款机制）。
     private static Reward GlobalVariableReward(string id, string variableId, double value)
@@ -15650,12 +16095,13 @@ private void CreateQuest3()
                     cat = new MongoId("6b07fac1ac146f0f300aecdb");
                 }
 
-                // Price 恒为 0：只补手册条目（治 node 报错/笔记可见），不给货值、不喂跳蚤
+                // Price 默认恒为 0：只补手册条目（治 node 报错/笔记可见），不给货值、不喂跳蚤；
+                // 配置了 handbookPrice 的物品（如太妃糖 150）按该价登记，卖出给 Leaf 时以此估价。
                 hb.Items.Add(new HandbookItem
                 {
                     Id = tplId,
                     ParentId = cat,
-                    Price = 0.0
+                    Price = kv.Value.HandbookPrice ?? 0.0
                 });
                 added++;
             }

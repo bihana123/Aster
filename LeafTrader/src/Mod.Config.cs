@@ -124,6 +124,7 @@ public partial class LeafTraderLoad
             Stage8QuestId => "c1stage8",
             Chapter2Stage5QuestId => "c2stage5",
             Chapter2Stage6QuestId => "c2stage6",
+            Chapter2Stage7QuestId => "c2stage7",
             _ => ""
         };
     }

@@ -6,7 +6,7 @@ using HarmonyLib;
 
 namespace AsterPouch;
 
-[BepInPlugin("com.aster.pouch", "Aster Pouch", "1.0.1")]
+[BepInPlugin("com.aster.pouch", "Aster Pouch", "1.1.0")]
 public class AsterPouchPlugin : BasePlugin
 {
     public static ManualLogSource LogSrc;

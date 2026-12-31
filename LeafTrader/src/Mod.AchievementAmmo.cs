@@ -369,8 +369,8 @@ public partial class LeafTraderLoad
             {
                 // 唯一材质路径：只指向 Leaf 自己的 bundle，绝不覆盖/复用原版或别家 bundle
                 item.Properties.Prefab.Path = MoRanChenAmmoBundle;
-                // Leaf.txt 数值（其余属性保持 5.45x39mm 7N40 原样）：伤害 85 / 穿甲 68
-                item.Properties.Damage = 85.0;
+                // Leaf.txt 数值（其余属性保持 5.45x39mm 7N40 原样）：伤害 80 / 穿甲 68
+                item.Properties.Damage = 80.0;
                 item.Properties.PenetrationPower = 68;
                 item.Properties.CanSellOnRagfair = false;
             }

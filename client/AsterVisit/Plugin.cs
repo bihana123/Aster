@@ -16,7 +16,7 @@ using DialogSystem;
 
 namespace AsterVisit;
 
-[BepInPlugin("com.hibanaaaaaa.aster", "AsterVisit", "1.0.1")]
+[BepInPlugin("com.hibanaaaaaa.aster", "AsterVisit", "1.1.0")]
 public class Plugin : BasePlugin
 {
     internal static ManualLogSource LogSrc;
