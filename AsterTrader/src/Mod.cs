@@ -105,10 +105,17 @@ public class AsterTraderLoad : IOnLoad
                         pmc.ExtensionData["AsterTokenFull"] = fullName;
                     }
                 }
+                string? tokenTpl = ReadExtString(pmc, "AsterTokenTpl");
                 foreach (var t in DialogPlaceholderTemplates)
                 {
                     if (t.Element.LocalizationDictionary == null || !t.Element.LocalizationDictionary.TryGetValue(t.Lang, out var dict)) continue;
-                    dict[new MongoId(t.SId)] = t.Template.Replace("{玩家名}", nick).Replace("{信物短名}", shortName).Replace("{信物全名}", fullName);
+                    string useShort = shortName, useFull = fullName;
+                    if (!string.IsNullOrEmpty(tokenTpl) && TryGetLocaleItemNames(tokenTpl!, out string? ls, out string? lf, t.Lang))
+                    {
+                        useShort = ls!;
+                        useFull = string.IsNullOrEmpty(lf) ? ls! : lf!;
+                    }
+                    dict[new MongoId(t.SId)] = t.Template.Replace("{玩家名}", nick).Replace("{信物短名}", useShort).Replace("{信物全名}", useFull);
                 }
             }
             catch (Exception ex)
@@ -118,7 +125,7 @@ public class AsterTraderLoad : IOnLoad
         }
 
         // 全局本地化表里物品键为 "<tpl> ShortName" / "<tpl> Name"（空格，不是下划线）
-        internal static bool TryGetLocaleItemNames(string tpl, out string? shortName, out string? fullName)
+        internal static bool TryGetLocaleItemNames(string tpl, out string? shortName, out string? fullName, string lang = "ch")
         {
             shortName = null;
             fullName = null;
@@ -126,13 +133,18 @@ public class AsterTraderLoad : IOnLoad
             try
             {
                 var gl = LocaleTable?.Global;
-                if (gl != null && gl.TryGetValue("ch", out var lazy) && lazy?.Value != null)
+                if (gl != null)
                 {
-                    var dict = lazy.Value;
-                    if (dict.TryGetValue(tpl + " ShortName", out string? sn) && !string.IsNullOrWhiteSpace(sn)) shortName = sn;
-                    else if (dict.TryGetValue(tpl + "_ShortName", out sn) && !string.IsNullOrWhiteSpace(sn)) shortName = sn;
-                    if (dict.TryGetValue(tpl + " Name", out string? fn) && !string.IsNullOrWhiteSpace(fn)) fullName = fn;
-                    else if (dict.TryGetValue(tpl + "_Name", out fn) && !string.IsNullOrWhiteSpace(fn)) fullName = fn;
+                    foreach (string l in (lang == "ch" ? new[] { "ch" } : new[] { lang, "ch" }))
+                    {
+                        if (!gl.TryGetValue(l, out var lazy) || lazy?.Value == null) continue;
+                        var dict = lazy.Value;
+                        if (dict.TryGetValue(tpl + " ShortName", out string? sn) && !string.IsNullOrWhiteSpace(sn)) shortName = sn;
+                        else if (dict.TryGetValue(tpl + "_ShortName", out sn) && !string.IsNullOrWhiteSpace(sn)) shortName = sn;
+                        if (dict.TryGetValue(tpl + " Name", out string? fn) && !string.IsNullOrWhiteSpace(fn)) fullName = fn;
+                        else if (dict.TryGetValue(tpl + "_Name", out fn) && !string.IsNullOrWhiteSpace(fn)) fullName = fn;
+                        if (!string.IsNullOrEmpty(shortName)) break;
+                    }
                 }
             }
             catch { }
@@ -4504,7 +4516,7 @@ public class AsterTraderLoad : IOnLoad
     // 为指定可阅读物品写入多页正文（config items.<tpl>.<lang>.notePage1..notePage6，写入 <tpl>_Note_Page{N}_Text1）
     private void AddNotePagesForTpl(string tpl)
     {
-        foreach (string lang in new[] { "ch", "en", "ru" })
+        foreach (string lang in new[] { "ch", "en", "ru", "jp" })
         {
             string langCapture = lang;
             List<string> pages = GetItemNotePages(tpl, lang);
