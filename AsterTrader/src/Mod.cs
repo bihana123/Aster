@@ -2634,7 +2634,7 @@ public class AsterTraderLoad : IOnLoad
     public const string AsterBiometricKeycardTpl = "65a000000000000000000305"; // 生物识别钥匙卡（7 次，开所有钥匙卡锁+四图门票，商店）
     public const string AsterSalineSolutionTpl = "65a000000000000000000306"; // 零号溶剂（q31 目标，盐水瓶 nacl 基底）
     public const string AsterToffeeTpl = "65a0000000000000000005f4"; // 太妃糖（原版白糖基底，普通食物刷点，只能卖给 Leaf）
-    public const string ToffeeAssortId = "65a0000000000000000003f9"; // 太妃糖商店报价条目 id（约定 q5 完成后解锁，7 白糖换 1，基础限购 1，随好感倍率增库存）
+    public const string ToffeeAssortId = "65a0000000000000000003f9"; // 太妃糖商店报价条目 id（约定 q5 完成后解锁，5 白糖换 1，基础限购 1，随好感倍率增库存）
     // -- 新任务 id（1 段）--
     public const string Quest75Id = "65a000000000000000000310"; // q7.5 武器
     public const string Quest28Id = "65a000000000000000000311"; // q28（隐藏对话）
@@ -2829,8 +2829,10 @@ public class AsterTraderLoad : IOnLoad
     public const string ProduktZone3 = "quest_produkt3";              // Pinewood酒店 Sparja
     public const string ProduktZone4 = "quest_produkt4";              // Concordia区 Goshan
     public const string ReserveFoodZone = "huntsman_029";             // 原版「储备」地下食品仓库触发器
-    private static readonly string[] Q42 = MakeIds("65a0000000000000000004", 'd', 32); // q42/q43 条件/奖励 id 池（04d0..04ef）
-    public const string Q42Produkt2CondId = "65a0000000000000000005c0"; // q42 第二个目标独立条件 id（避开 q135 条件 04d2）
+    public const string Q15StartCondId = "65a0000000000000000004db"; // q15 仪式 AFS 条件（保留原 ID，禁止再复用 04d0..04df 段）
+    // q42/q43 专用 ID 池：07c0..07df，整段未与任何既有任务/奖励/对话 ID 重叠。
+    // 注意：VisitPlace 必须包在 CounterCreator 的 counter.conditions 里，不能直接当 AFF 条件，否则客户端接取即完成。
+    private static readonly string[] Dinner = MakeIds("65a0000000000000000007", 'c', 32);
 
     private static readonly string[] C = MakeIds('c', 80); // 仅 C[0..63]（c/d/e/f 段）是合法 hex；'g' 段 C[64..79] 非法（MongoId 构造抛异常），禁止使用！q6 用至 C[61]，q9 用至 C[63]——池已满
     private static readonly string[] D = MakeIds('4', 56); // 40..77，q3 补奖励用至 D[42]，q9 用至 D[44]，q10 用至 D[51]
@@ -5171,10 +5173,13 @@ public class AsterTraderLoad : IOnLoad
         {
             MongoId sugar = new MongoId(SugarBaseTpl);
             MongoId toffee = new MongoId(AsterToffeeTpl);
-            // 运动包 / 抽屉改为按每张地图容器池的当前总权重反算固定权重，保证单容器概率统一：
-            // 运动包目标 3%，抽屉目标 2%（weight = total * p / (1 - p)，生成时仍按原版机制只掷一次）。
-            const float DuffleToffeeProbability = 0.03f;
-            const float DrawerToffeeProbability = 0.02f;
+            // 运动包 / 抽屉：按每张地图容器池当前总权重 + itemcountDistribution（容器实际抽几次）反算权重，
+            // 目标是“打开一个该类容器至少出一盒太妃糖”的实际概率：运动包 6%，抽屉 4%。
+            // SPT 生成容器时先按 itemcountDistribution 掷抽取次数 k，再按权重有放回抽 k 次；
+            // 因此不能再用 weight = total * p / (1 - p)（那只对 k=1 成立，抽屉有概率抽 0 个、运动包常抽 2~3 个）。
+            const float DuffleToffeeProbability = 0.06f;
+            const float DrawerToffeeProbability = 0.04f;
+            const float LooseToffeeWeightMultiplier = 4.0f; // 散落物资点：太妃糖权重 = 原版糖权重的 4 倍（较此前 2 倍翻倍）
             HashSet<string> duffleContainerIds = new HashSet<string> { "578f87a3245977356274f2cb", "61aa1e9a32a4743c3453d2cf" };
             const string DrawerContainerId = "578f87b7245977356274f2cd";
             // 夹克（衣服）本身不含原版糖：直接用预先算好的固定权重注入，运行期不做任何概率计算（和原版条目一样只是静态权重）。
@@ -5263,7 +5268,7 @@ public class AsterTraderLoad : IOnLoad
                             dist.Add(new LooseLootItemDistribution
                             {
                                 ComposedKey = new ComposedKey { Key = newKey },
-                                RelativeProbability = sugarDist.RelativeProbability
+                                RelativeProbability = sugarDist.RelativeProbability * LooseToffeeWeightMultiplier
                             });
                             changed = true;
                             addedCandidates++;
@@ -5326,7 +5331,7 @@ public class AsterTraderLoad : IOnLoad
                                     continue;
                                 }
                                 double target = isDuffle ? DuffleToffeeProbability : DrawerToffeeProbability;
-                                float weight = (float)Math.Round(baseTotal * target / (1.0 - target), 2);
+                                float weight = ComputeToffeeWeightForTarget(baseTotal, details.ItemCountDistribution, target);
                                 distribution.Add(new ItemDistribution { Tpl = toffee, RelativeProbability = weight });
                                 details.ItemDistribution = distribution;
                                 containers++;
@@ -5364,7 +5369,7 @@ public class AsterTraderLoad : IOnLoad
                             if (!staticLogged)
                             {
                                 staticLogged = true;
-                                _logger.Info("[Aster] 太妃糖静态容器池注入 " + mapLabel + ": " + containers + " 个容器类型（含糖容器沿用同权重" + (extraContainers > 0 ? "；夹克约 6.5%、运动包 3%、抽屉 2%，特殊容器 " + extraContainers + " 个" : "") + "）, 追加 " + entries + " 条候选");
+                                _logger.Info("[Aster] 太妃糖静态容器池注入 " + mapLabel + ": " + containers + " 个容器类型（含糖容器沿用同权重" + (extraContainers > 0 ? "；夹克约 6.5%、运动包 6%、抽屉 4%，特殊容器 " + extraContainers + " 个" : "") + "）, 追加 " + entries + " 条候选");
                                 if (_verboseLoadLog) _logger.Debug("[Aster] Injected toffee into " + containers + " static loot container types on " + mapLabel);
                             }
                         }
@@ -5372,12 +5377,69 @@ public class AsterTraderLoad : IOnLoad
                     });
                 }
             }
-            Detail("[Aster] Toffee spawn injection attached to " + attached + " maps (same spawnpoints/weights as vanilla sugar)");
+            Detail("[Aster] Toffee spawn injection attached to " + attached + " maps (loose food points: toffee weight = 4x vanilla sugar)");
         }
         catch (Exception ex)
         {
             _logger.Warning("[Aster] InjectAsterToffeeSpawns failed: " + ex.Message);
         }
+    }
+
+    // 按 SPT 实际抽取流程反算权重：容器先按 itemcountDistribution 决定抽 k 次，再按 relativeProbability 有放回抽 k 次。
+    // 出现太妃糖的实际概率 = Σ P(k) * (1 - (total / (total + weight))^k)，用二分求出达到 target 的 weight。
+    private static float ComputeToffeeWeightForTarget(double baseTotal, IEnumerable<ItemCountDistribution>? countDistribution, double target)
+    {
+        if (baseTotal <= 0 || target <= 0)
+        {
+            return 0f;
+        }
+        if (target >= 0.999)
+        {
+            target = 0.999;
+        }
+        List<(double Probability, int Count)> draws = new List<(double, int)>();
+        double countTotal = 0;
+        if (countDistribution != null)
+        {
+            foreach (ItemCountDistribution cd in countDistribution)
+            {
+                float prob = cd.RelativeProbability ?? 0f;
+                if (prob <= 0f) continue;
+                int k = cd.Count ?? 0;
+                draws.Add((prob, k));
+                countTotal += prob;
+            }
+        }
+        if (draws.Count == 0 || countTotal <= 0)
+        {
+            draws.Clear();
+            draws.Add((1.0, 1));
+            countTotal = 1.0;
+        }
+        double Effective(double weight)
+        {
+            if (weight <= 0) return 0.0;
+            double noToffeePerDraw = baseTotal / (baseTotal + weight);
+            double result = 0.0;
+            foreach ((double Probability, int Count) d in draws)
+            {
+                result += (d.Probability / countTotal) * (1.0 - Math.Pow(noToffeePerDraw, d.Count));
+            }
+            return result;
+        }
+        double lo = 0.0;
+        double hi = Math.Max(baseTotal * target / (1.0 - target), 0.01);
+        while (Effective(hi) < target && hi < baseTotal * 1e6)
+        {
+            hi *= 2.0;
+        }
+        for (int i = 0; i < 80; i++)
+        {
+            double mid = (lo + hi) * 0.5;
+            if (Effective(mid) < target) lo = mid;
+            else hi = mid;
+        }
+        return (float)Math.Round((lo + hi) * 0.5, 2);
     }
 
     private static string NextFreeComposedKey(HashSet<string> used)
@@ -12308,7 +12370,7 @@ private void CreateQuest3()
 		quest.CanShowNotificationsInGame = true;
 		quest.Conditions = new QuestConditionTypes
 		{
-			AvailableForStart = new List<QuestCondition> { QuestStatusCondition(Q42[11], 0, "65a000000000000000000438", QuestStatusEnum.Success) },
+			AvailableForStart = new List<QuestCondition> { QuestStatusCondition(Q15StartCondId, 0, "65a000000000000000000438", QuestStatusEnum.Success) },
 			AvailableForFinish = new List<QuestCondition> { FindItemCondition(Q[12], 0, new List<string> { AsterCultAmuletTpl, AsterCultAmulet2Tpl }, 2.0, onlyFoundInRaid: true) },
 			Fail = new List<QuestCondition>()
 		};
@@ -12535,13 +12597,13 @@ private void CreateQuest3()
 		quest.CanShowNotificationsInGame = true;
 		quest.Conditions = new QuestConditionTypes
 		{
-			AvailableForStart = new List<QuestCondition> { QuestStatusCondition(Q42[0], 0, "65a000000000000000000135", QuestStatusEnum.Success) },
+			AvailableForStart = new List<QuestCondition> { QuestStatusCondition(Dinner[0], 0, "65a000000000000000000135", QuestStatusEnum.Success) },
 			AvailableForFinish = new List<QuestCondition>
 			{
-				VisitPlaceCondition(Q42[1], 0, "quest_produkt1"),
-				VisitPlaceCondition(Q42Produkt2CondId, 1, "quest_produkt2"),
-				VisitPlaceCondition(Q42[3], 2, "quest_produkt3"),
-				VisitPlaceCondition(Q42[4], 3, "quest_produkt4")
+				CounterCondition(Dinner[1], 0, Dinner[2], new List<QuestConditionCounterCondition> { VisitPlaceSub(Dinner[3], ProduktZone1) }, 1.0),
+				CounterCondition(Dinner[4], 1, Dinner[5], new List<QuestConditionCounterCondition> { VisitPlaceSub(Dinner[6], ProduktZone2) }, 1.0),
+				CounterCondition(Dinner[7], 2, Dinner[8], new List<QuestConditionCounterCondition> { VisitPlaceSub(Dinner[9], ProduktZone3) }, 1.0),
+				CounterCondition(Dinner[10], 3, Dinner[11], new List<QuestConditionCounterCondition> { VisitPlaceSub(Dinner[12], ProduktZone4) }, 1.0)
 			},
 			Fail = new List<QuestCondition>()
 		};
@@ -12570,8 +12632,8 @@ private void CreateQuest3()
 			["Started"] = new List<Reward>(),
 			["Success"] = new List<Reward>
 			{
-				ExpReward(Q42[5], 12000.0),
-				StandingReward(Q42[6], "65a0000000000000000000a2", 0.2)
+				ExpReward(Dinner[13], 12000.0),
+				StandingReward(Dinner[14], "65a0000000000000000000a2", 0.2)
 			},
 			["Fail"] = new List<Reward>()
 		};
@@ -12588,10 +12650,10 @@ private void CreateQuest3()
 			NewQuest = quest2,
 			Locales = QuestLocales(text, new Dictionary<string, string>
 			{
-				[Q42[1]] = "和Aster一起搜索Nikitskaya大街的Shestyorochka商店并吃掉那里的所有食物",
-				[Q42Produkt2CondId] = "和Aster一起搜索Primorsky大道的Sparja商店并吃掉那里的所有食物",
-				[Q42[3]] = "和Aster一起搜索Pinewood酒店的Sparja商店并吃掉那里的所有食物",
-				[Q42[4]] = "和Aster一起搜索Concordia区的Goshan商店并吃掉那里的所有食物"
+				[Dinner[1]] = "和Aster一起搜索Nikitskaya大街的Shestyorochka商店并吃掉那里的所有食物",
+				[Dinner[4]] = "和Aster一起搜索Primorsky大道的Sparja商店并吃掉那里的所有食物",
+				[Dinner[7]] = "和Aster一起搜索Pinewood酒店的Sparja商店并吃掉那里的所有食物",
+				[Dinner[10]] = "和Aster一起搜索Concordia区的Goshan商店并吃掉那里的所有食物"
 			}, new Dictionary<string, string>
 			{
 				["name"] = "晚餐",
@@ -12619,8 +12681,8 @@ private void CreateQuest3()
 		quest.CanShowNotificationsInGame = true;
 		quest.Conditions = new QuestConditionTypes
 		{
-			AvailableForStart = new List<QuestCondition> { QuestStatusCondition(Q42[7], 0, "65a000000000000000000437", QuestStatusEnum.Success) },
-			AvailableForFinish = new List<QuestCondition> { VisitPlaceCondition(Q42[8], 0, "huntsman_029") },
+			AvailableForStart = new List<QuestCondition> { QuestStatusCondition(Dinner[15], 0, "65a000000000000000000437", QuestStatusEnum.Success) },
+			AvailableForFinish = new List<QuestCondition> { CounterCondition(Dinner[16], 0, Dinner[17], new List<QuestConditionCounterCondition> { VisitPlaceSub(Dinner[18], ReserveFoodZone) }, 1.0) },
 			Fail = new List<QuestCondition>()
 		};
 		quest.Description = text + " description";
@@ -12648,8 +12710,8 @@ private void CreateQuest3()
 			["Started"] = new List<Reward>(),
 			["Success"] = new List<Reward>
 			{
-				ExpReward(Q42[9], 12000.0),
-				StandingReward(Q42[10], "65a0000000000000000000a2", 0.2)
+				ExpReward(Dinner[19], 12000.0),
+				StandingReward(Dinner[20], "65a0000000000000000000a2", 0.2)
 			},
 			["Fail"] = new List<Reward>()
 		};
@@ -12664,7 +12726,7 @@ private void CreateQuest3()
 		CreateQuestResult result = _customQuestService.CreateQuest(new NewQuestDetails
 		{
 			NewQuest = quest2,
-			Locales = QuestLocales(text, new Dictionary<string, string> { [Q42[8]] = "和Aster一起找到储备站地堡里的食物储存地并吃光那里的所有食物" }, new Dictionary<string, string>
+			Locales = QuestLocales(text, new Dictionary<string, string> { [Dinner[16]] = "和Aster一起找到储备站地堡里的食物储存地并吃光那里的所有食物" }, new Dictionary<string, string>
 			{
 				["name"] = "因此，你毋须畏惧黑暗，大啖食粮之刻已至",
 				["description"] = value,
@@ -15543,40 +15605,17 @@ private void CreateQuest3()
     }
 
     // 全局 Profile 变量条件（GlobalVariableValue）：对话 SetVariable(saveScope=Profile) 置位后满足，可用于 AFS/AFF
-    // 原生「到达指定地点」条件：target 为场景中 TriggerWithId 的 Id（客户端动态生成）
-    private static QuestCondition VisitPlaceCondition(string id, int index, string zoneId)
+    // 原版访问触发器的正确写法：VisitPlace 只能作为 CounterCreator 的 counter.conditions 子条件。
+    // 直接作为 AvailableForFinish 顶层条件时客户端会立刻判定完成（q42/q43 计数器直接=1 的根因）。
+    private static QuestConditionCounterCondition VisitPlaceSub(string id, string zoneId)
     {
-        return new QuestCondition
+        return new QuestConditionCounterCondition
         {
             Id = new MongoId(id),
-            Index = index,
             DynamicLocale = false,
-            GlobalQuestCounterId = "",
-            VisibilityConditions = new List<VisibilityCondition>(),
-            ParentId = "",
-            Value = 1.0,
-            Type = null,
             Target = new ListOrT<string>(null, zoneId),
-            OnlyFoundInRaid = false,
-            DogtagLevel = 0,
-            MinDurability = 0.0,
-            MaxDurability = 100.0,
-            IsEncoded = false,
-            OneSessionOnly = false,
-            IsResetOnConditionFailed = false,
-            IsNecessary = true,
-            DoNotResetIfCounterCompleted = false,
-            ConditionType = "VisitPlace",
-            CompleteInSeconds = 0.0,
-            IsNotGroupProgress = false,
-            Properties = new QuestConditionProperties
-            {
-                Index = index,
-                DynamicLocale = false,
-                VisibilityConditions = new List<object>(),
-                GlobalQuestCounterId = "",
-                ParentId = ""
-            }
+            Value = 1.0,
+            ConditionType = "VisitPlace"
         };
     }
 
