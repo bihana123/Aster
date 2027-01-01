@@ -1,8 +1,0 @@
-{
-  "_说明": "寄卖供货（从 Aster 迁移）：卖给 Leaf 的物品按回购价重新上架，每卖出 1 件可回购 stockMultiplier 件。enabled=false 可整体停用。buybackPriceMultiplier=回购价倍率（按手册价）。blacklistTpls 追加不想被寄卖的物品 tpl。",
-  "enabled": true,
-  "buybackPriceMultiplier": 1.2,
-  "stockMultiplier": 3,
-  "maxEntriesPerProfile": 100,
-  "blacklistTpls": []
-}
