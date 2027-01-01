@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -2774,6 +2774,12 @@ public class AsterTraderLoad : IOnLoad
     public const string Quest1422DoneVar = "65a0000000000000000004e1";       // q14.22 完成变量（对话 complete 写 1）
     public const string Q1422AFFCondId = "65a0000000000000000004e2";         // q14.22 完成条件（doneVar==1）
     public const string Q1422LeafGateCondId = "65a0000000000000000004e3";    // q14.22 AFS（Leaf q211 Success ⟺ Leaf 商人解锁）
+    // q8chat「我的开锁器坏了」：q8 邪教 Success 后 Aster 主界面一次性闲聊（同 q14.22 机制）
+    public const string Quest8ChatId = "65a000000000000000002300";          // q8chat 任务 id
+    public const string Quest8ChatDoneVar = "65a000000000000000002301";      // q8chat 完成变量（对话 complete 写 1）
+    public const string Q8ChatAFFCondId = "65a000000000000000002302";        // q8chat 完成条件（doneVar==1）
+    public const string Q8ChatGateCondId = "65a000000000000000002303";       // q8chat AFS（q8 邪教 Success）
+    private static readonly string[] QA8Chat = MakeIds("65a0000000000000000024", '0', 128); // q8chat 对话池 2400..247f
     // 12.26：Aster 重写开场（q1 初始，隐藏对话任务）与 q3 信物（隐藏对话任务）
     public const string Quest1DoneVar = "65a0000000000000000004e4";          // q1 完成变量（对话 complete 写 1）
     public const string Q1AFFCondId = "65a0000000000000000004e5";            // q1 完成条件（doneVar==1）
@@ -3138,6 +3144,8 @@ public class AsterTraderLoad : IOnLoad
         CreateQuest134Dialogue();
         CreateQuest1422();
         CreateQuest1422Dialogue();
+        CreateQuest8Chat();
+        CreateQuest8ChatDialogue();
         CreateQuest1Dialogue();
         CreateQuest3Dialogue();
         CreateQuest250Dialogue();
@@ -4518,13 +4526,16 @@ public class AsterTraderLoad : IOnLoad
     // 为指定可阅读物品写入多页正文（config items.<tpl>.<lang>.notePage1..notePage6，写入 <tpl>_Note_Page{N}_Text1）
     private void AddNotePagesForTpl(string tpl)
     {
-        foreach (string lang in new[] { "ch", "en", "ru", "jp" })
+        // 2027-01-01 全语言兜底：不再只写 ch/en/ru/jp 四种，改为覆盖 locale 表全部语言；
+        // 无专属翻译的语言采用 en 页（en 页为空时回落 ch 页），避免阅读文本显示原始键。
+        foreach (string lang in _localeTable.Global.Keys.ToList())
         {
             string langCapture = lang;
-            List<string> pages = GetItemNotePages(tpl, lang);
+            string pageLang = lang == "ch" || lang == "en" || lang == "ru" || lang == "jp" ? lang : "en";
+            List<string> pages = GetItemNotePages(tpl, pageLang);
             // v4.2.3：data/locales/<lang>.json 的 NotePage1..N 按页序覆盖；
             // 配置里该语言没有笔记页（如 items_quest.json 只写了 ch）时，直接采用语言文件的页序
-            AsterLocaleFile? lf = GetLocaleFile(lang);
+            AsterLocaleFile? lf = GetLocaleFile(pageLang);
             if (lf?.Items != null && lf.Items.TryGetValue(tpl, out ItemLocaleOverride? ov))
             {
                 string?[] filePages = { ov.NotePage1, ov.NotePage2, ov.NotePage3, ov.NotePage4, ov.NotePage5, ov.NotePage6 };
@@ -4548,6 +4559,10 @@ public class AsterTraderLoad : IOnLoad
                         }
                     }
                 }
+            }
+            if (pages.Count == 0 && lang != "ch")
+            {
+                pages = GetItemNotePages(tpl, "ch");
             }
             TraderAccess.Logger?.Info("[Aster] NotePages " + tpl + " [" + lang + "] = " + pages.Count + " 页");
             if (_localeTable.Global.TryGetValue(langCapture, out LazyLoad<GlobalLocaleDictionary>? lazy) && lazy != null)
@@ -7552,6 +7567,47 @@ public class AsterTraderLoad : IOnLoad
         });
         loc[new MongoId(DA[33])] = "说起来，我遇到了一个女孩子。";
         origins[new MongoId(DA[33])] = "fields.q1422Button";
+
+        // q8chat「我的开锁器坏了」：q8 邪教完成后出现的主界面玩家按钮（同 q14.22 机制，一次性）。
+        lines.Add(new TraderDialogLine
+        {
+            Id = new MongoId(DA[41]),
+            DialogSide = "Player",
+            IconType = "DialogBubble",
+            ConfirmationKey = null,
+            AnimationData = DialogAnim(DA[42]),
+            Actions = new List<TraderDialogAction> { ActSwitchDialog(DA[43], QA8Chat[0], QA8Chat[1]) },
+            Trigger = new TraderDialogTrigger
+            {
+                Type = "MainLogicalGroup",
+                Conditions = new List<TraderDialogConditionGroup>
+                {
+                    new TraderDialogConditionGroup
+                    {
+                        Type = "LogicalSubGroup",
+                        Conditions = new List<TraderDialogCondition>
+                        {
+                            new TraderDialogVariableValueCondition
+                            {
+                                Type = "VariableValue",
+                                VariableId = new MongoId(root),
+                                Value = 2,
+                                Operator = "=="
+                            },
+                            new TraderDialogQuestStatusCondition
+                            {
+                                Type = "QuestStatus",
+                                QuestId = new MongoId(Quest8ChatId),
+                                Status = new List<StringOrInt> { new StringOrInt(1), new StringOrInt(2), new StringOrInt(3) }
+                            }
+                        }
+                    }
+                }
+            },
+            TraderId = null
+        });
+        loc[new MongoId(DA[42])] = "我的开锁器坏了。";
+        origins[new MongoId(DA[42])] = "fields.q8chatButton";
 
         // 正常开场 NPC（state 0，q26 不可接时）：Aster”唔·······” -> 主菜单 state 2
         lines.Add(new TraderDialogLine
@@ -11627,6 +11683,96 @@ private void CreateQuest3()
 		BuildConfiguredDialog("q1422", QA1422, Quest1422Id, Quest1422DoneVar, "q1422");
 	}
 
+
+	// q8chat「我的开锁器坏了」：q8 邪教 Success 后 Aster 主界面一次性小对话（同 q14.22 机制）。
+	// NotDisplayed + InstantComplete + 无奖励/无邮件；主界面按钮条件 {1,2,3}，走完任一分支置 doneVar=1 后消失。
+	private void CreateQuest8Chat()
+	{
+		string value = "···········";
+		Quest quest = NewAsterQuest();
+		quest.Id = new MongoId(Quest8ChatId);
+		quest.CanShowNotificationsInGame = true;
+		quest.Conditions = new QuestConditionTypes
+		{
+			AvailableForStart = new List<QuestCondition> { QuestStatusCondition(Q8ChatGateCondId, 0, Quest8Id, QuestStatusEnum.Success) },
+			AvailableForFinish = new List<QuestCondition> { GlobalVariableCondition(Q8ChatAFFCondId, 0, Quest8ChatDoneVar, 1.0, "==") },
+			Fail = new List<QuestCondition>()
+		};
+		quest.Description = Quest8ChatId + " description";
+		quest.FailMessageText = "";
+		quest.Name = Quest8ChatId + " name";
+		quest.Note = Quest8ChatId + " note";
+		quest.TraderId = new MongoId(TraderId);
+		quest.Location = "any";
+		quest.Image = "/files/quest/icon/default.jpg";
+		quest.Type = QuestTypeEnum.Completion;
+		quest.IsStoryQuest = false;
+		quest.IsKey = false;
+		quest.Restartable = false;
+		quest.InstantComplete = true;
+		quest.SecretQuest = false;
+		quest.NotDisplayedQuest = true;
+		quest.DialogueId = new MongoId(QA8Chat[0]);
+		quest.MailSettings = new QuestMailSettings
+		{
+			IsEnabled = false,
+			FromTraderId = new MongoId(TraderId),
+			EntryPoint = "InLobby",
+			DialogueId = new MongoId(QA8Chat[0]),
+			DialogueTraderId = new MongoId(TraderId),
+			WhileAvailableMessageText = Quest8ChatId + " whileAvailableMessageText"
+		};
+		quest.StartedMessageText = Quest8ChatId + " startedMessageText";
+		quest.SuccessMessageText = Quest8ChatId + " successMessageText";
+		quest.AcceptPlayerMessage = "";
+		quest.AcceptanceAndFinishingSource = "eft";
+		quest.DeclinePlayerMessage = "";
+		quest.CompletePlayerMessage = "";
+		quest.ChangeQuestMessageText = "任务已更新。";
+		quest.Rewards = new Dictionary<string, List<Reward>>
+		{
+			["Started"] = new List<Reward>(),
+			["Success"] = new List<Reward>(),
+			["Fail"] = new List<Reward>()
+		};
+		quest.Status = QuestStatusEnum.AvailableForStart;
+		quest.Side = "Pmc";
+		quest.ProgressSource = "eft";
+		quest.RankingModes = new List<string>();
+		quest.GameModes = new List<string>();
+		quest.ArenaLocations = new List<string>();
+		Quest quest2 = quest;
+		ApplyQuestFields("q8chat", quest2);
+		Dictionary<string, Dictionary<string, string>> dictionary = QuestLocales(Quest8ChatId, new Dictionary<string, string>(), new Dictionary<string, string>
+		{
+			["name"] = "我的开锁器坏了",
+			["description"] = value,
+			["note"] = " ",
+			["startedMessageText"] = "",
+			["successMessageText"] = "",
+			["failMessageText"] = "",
+			["acceptPlayerMessage"] = "",
+			["declinePlayerMessage"] = "",
+			["completePlayerMessage"] = "",
+			["changeQuestMessageText"] = "任务已更新。"
+		});
+		foreach (string item in dictionary.Keys.ToList())
+		{
+			dictionary[item][Quest8ChatId + " whileAvailableMessageText"] = "";
+		}
+		CreateQuestResult result = _customQuestService.CreateQuest(new NewQuestDetails
+		{
+			NewQuest = quest2,
+			Locales = dictionary
+		});
+		LogQuestResult(result, "Quest8Chat 我的开锁器坏了");
+	}
+
+	private void CreateQuest8ChatDialogue()
+	{
+		BuildConfiguredDialog("q8chat", QA8Chat, Quest8ChatId, Quest8ChatDoneVar, "q8chat");
+	}
+
 	private void CreateQuest12()
 	{
 		string text = "65a0000000000000000001c9";
@@ -14114,6 +14260,7 @@ private void CreateQuest3()
     {
         "q1" => Quest1Id, "q3" => Quest3Id, "q4" => Quest4Id, "q5" => Quest5Id,
         "q6" => Quest6Id, "q65" => Quest65Id, "q7" => Quest7Id, "q75" => Quest75Id, "q8" => Quest8Id,
+        "q8chat" => Quest8ChatId,
         "q9" => Quest9Id, "q10" => Quest10Id, "q105" => Quest105Id, "q11" => Quest11Id, "q115" => Quest115Id,
         "q12" => Quest12Id, "q13" => Quest13Id, "q131" => Quest131Id, "q133" => Quest133Id, "q14" => Quest14Id,
         "q145" => Quest145Id, "q150" => Quest15RitualId,
@@ -14423,6 +14570,27 @@ private void CreateQuest3()
                 });
             }
         }
+        // 2027-01-01 全语言兜底：没有专属翻译的语言补 en 底稿（en 此时已回落 ch），
+        // 避免未支持语言下物品名/描述直接显示文本 id。
+        if (defaults.TryGetValue("en", out LocaleDetails? enDetails) && enDetails != null)
+        {
+            foreach (string lang in _localeTable.Global.Keys.ToList())
+            {
+                if (lang.Equals("ch", StringComparison.OrdinalIgnoreCase) || lang.Equals("zh", StringComparison.OrdinalIgnoreCase))
+                {
+                    continue;
+                }
+                if (!defaults.ContainsKey(lang))
+                {
+                    defaults[lang] = new LocaleDetails
+                    {
+                        Name = enDetails.Name,
+                        ShortName = enDetails.ShortName,
+                        Description = enDetails.Description
+                    };
+                }
+            }
+        }
         return defaults;
     }
 
@@ -14604,6 +14772,7 @@ private void CreateQuest3()
             Quest65Id => "q65",
             Quest7Id => "q7",
             Quest8Id => "q8",
+            Quest8ChatId => "q8chat",
             Quest9Id => "q9",
             Quest10Id => "q10",
             Quest11Id => "q11",
@@ -16029,6 +16198,17 @@ private void CreateQuest3()
                 continue;
             }
             locales[lang] = OverlayQuestLocale(lang, questKey, q, new Dictionary<string, string>(ch));
+        }
+        // 2027-01-01 全语言兜底：客户端按整包语言加载 locale，缺失键会直接显示文本 id。
+        // 没有专属翻译的语言一律补 en 底稿（en 已回落 ch），保证未支持语言至少显示英文。
+        Dictionary<string, string> enBase = locales["en"];
+        foreach (string lang in _localeTable.Global.Keys.ToList())
+        {
+            if (locales.ContainsKey(lang) || lang.Equals("ch", StringComparison.OrdinalIgnoreCase) || lang.Equals("zh", StringComparison.OrdinalIgnoreCase))
+            {
+                continue;
+            }
+            locales[lang] = new Dictionary<string, string>(enBase);
         }
         return locales;
     }

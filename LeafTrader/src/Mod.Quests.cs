@@ -825,7 +825,8 @@ public partial class LeafTraderLoad
     private void AddNotePage(string tpl, string fallbackText)
     {
         string key = tpl + "_Note_Page1_Text1";
-        foreach (string lang in new[] { "ch", "en", "ru", "jp" })
+        // 2027-01-01 全语言兜底：覆盖 locale 表全部语言；无专属翻译的语言由 LeafNotePageText 回落 en/ch
+        foreach (string lang in _localeTable.Global.Keys.ToList())
         {
             if (!_localeTable.Global.TryGetValue(lang, out var lazy) || lazy == null)
             {
@@ -850,15 +851,15 @@ public partial class LeafTraderLoad
     {
         if (lang != "ch")
         {
-            LeafLocaleFile? lf = _localeFiles.TryGetValue(lang, out LeafLocaleFile? f) ? f : null;
-            LeafItemLocaleOverride? ov = null;
-            if (lf?.Items != null)
+            // 2027-01-01 全语言兜底：先找本语言文件，其次 en 文件（未支持语言回落英文），最后中文主档
+            string? fileText = LeafNotePageFromFile(tpl, lang);
+            if (string.IsNullOrEmpty(fileText) && lang != "en")
             {
-                ov = lf.Items.TryGetValue(tpl, out LeafItemLocaleOverride? o) ? o : null;
+                fileText = LeafNotePageFromFile(tpl, "en");
             }
-            if (!string.IsNullOrEmpty(ov?.NotePage1))
+            if (!string.IsNullOrEmpty(fileText))
             {
-                return ov!.NotePage1!;
+                return fileText!;
             }
         }
 
@@ -869,6 +870,16 @@ public partial class LeafTraderLoad
             return cfg!.Ch!.NotePage1!;
         }
         return fallbackText;
+    }
+
+    private string? LeafNotePageFromFile(string tpl, string lang)
+    {
+        if (_localeFiles.TryGetValue(lang, out LeafLocaleFile? f) && f.Items != null
+            && f.Items.TryGetValue(tpl, out LeafItemLocaleOverride? o) && !string.IsNullOrEmpty(o?.NotePage1))
+        {
+            return o!.NotePage1!;
+        }
+        return null;
     }
 
     /// <summary>剧情物品刷点：字条/任务物吸附附近原生战利品锚点；五件信物固定坐标刷新（不吸附）</summary>
@@ -2818,6 +2829,18 @@ public partial class LeafTraderLoad
             ["ru"] = ru
         };
         ApplyQuestLocaleOverrides(key, q, locales);
+        // 2027-01-01 全语言兜底：客户端按整包语言加载 locale，缺失键会直接显示文本 id。
+        // 没有专属翻译的语言一律补 en 底稿（ApplyQuestLocaleOverrides 之后 en 已是 en 文件覆盖
+        // 或中文回落的结果），保证未支持语言至少显示英文而不是原始键。
+        Dictionary<string, string> enBase = locales.TryGetValue("en", out Dictionary<string, string>? enDict) && enDict != null ? enDict : ch;
+        foreach (string lang in _localeTable.Global.Keys.ToList())
+        {
+            if (locales.ContainsKey(lang) || lang.Equals("ch", StringComparison.OrdinalIgnoreCase) || lang.Equals("zh", StringComparison.OrdinalIgnoreCase))
+            {
+                continue;
+            }
+            locales[lang] = new Dictionary<string, string>(enBase);
+        }
         return locales;
     }
 

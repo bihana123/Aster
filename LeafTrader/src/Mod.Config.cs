@@ -686,6 +686,22 @@ public partial class LeafTraderLoad
                 MergeOneLocale(defaults, kv.Key, ov.Name, ov.ShortName, ov.Description);
             }
         }
+        // 2027-01-01 全语言兜底：没有专属翻译的语言补 en 底稿（en 此时已回落 ch），
+        // 避免未支持语言下物品名/描述直接显示文本 id。
+        if (defaults.TryGetValue("en", out LocaleDetails? enDetails) && enDetails != null)
+        {
+            foreach (string lang in _localeTable.Global.Keys.ToList())
+            {
+                if (lang.Equals("ch", StringComparison.OrdinalIgnoreCase) || lang.Equals("zh", StringComparison.OrdinalIgnoreCase))
+                {
+                    continue;
+                }
+                if (!defaults.ContainsKey(lang))
+                {
+                    defaults[lang] = new LocaleDetails { Name = enDetails.Name, ShortName = enDetails.ShortName, Description = enDetails.Description };
+                }
+            }
+        }
         return defaults;
     }
 
